@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كاش ستور — نظام الإدارة والتقارير اليومية</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+    /* Header & Logo */
+    header {
+      background: var(--primary); color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .brand-header {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .tawfeek-logo {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); flex-shrink: 0;
+    }
+    header h1 { margin: 0; font-size: 1.22rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .shop-tag {
+      font-size: 0.76rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      padding: 2px 9px; border-radius: 999px; font-weight: 700;
+    }
+    .header-sub { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-btn, .lock-btn, .panic-btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4);
+      padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .panic-btn { background: rgba(185, 28, 28, 0.35); border-color: rgba(255,255,255,0.5); }
+    .lang-btn:hover, .lock-btn:hover, .panic-btn:hover { background: rgba(255,255,255,0.28); }
+
+    .nav-tabs {
+      display: flex; background: #fff; border-bottom: 2px solid var(--border);
+      padding: 0 15px; gap: 5px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 12px 15px; border: none; background: none; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .container { max-width: 1220px; margin: 20px auto; padding: 0 15px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Daily Report & Drawer Audit Bar */
+    .daily-audit-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .audit-top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .audit-title { font-weight: 700; font-size: 0.98rem; color: var(--primary); }
+    .audit-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .audit-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+    }
+    .diff-pill {
+      border-radius: 8px; padding: 8px 12px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .diff-pill.ok { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .diff-pill.warn { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
+    .diff-pill.bad { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .days-history-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .day-pill-btn {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .day-pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Cards Grid */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card); padding: 15px; border-radius: 10px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .stat-card.clickable { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+    .stat-card.clickable:hover { transform: translateY(-2px); border-color: #93c5fd; box-shadow: 0 5px 12px rgba(15,23,42,0.07); }
+    .stat-card span { font-size: 0.83rem; color: var(--muted); display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 1.32rem; color: var(--text); }
+    .stat-card.green strong { color: var(--success); }
+    .stat-card.blue strong { color: var(--primary); }
+    .stat-card.red strong { color: var(--danger); }
+    .click-hint { font-size: 0.75rem; color: var(--primary-hover); font-weight: 700; margin-top: 6px; display: block; }
+
+    /* Panels & Forms */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); padding: 18px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .panel h3 {
+      margin-top: 0; font-size: 1.05rem; border-bottom: 1px solid var(--border);
+      padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .panel-isolated {
+      border: 2px solid #cbd5e1;
+      background: #fcfdff;
+    }
+
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .form-group { flex: 1; min-width: 135px; }
+    label { display: block; font-size: 0.84rem; margin-bottom: 4px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.93rem; background: #fff; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 6px; font-size: 0.92rem;
+      font-weight: 600; cursor: pointer; transition: 0.15s; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+    [dir="ltr"] th, [dir="ltr"] td { text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; display: inline-block; }
+    .badge-out { background: #fee2e2; color: var(--danger); }
+    .badge-in { background: #dcfce7; color: var(--success); }
+    .badge-cash { background: #e0f2fe; color: #0369a1; }
+    .badge-wallet { background: #ede9fe; color: #5b21b6; }
+    .badge-instapay { background: #fce7f3; color: #9d174d; }
+    .badge-credit { background: #fef3c7; color: #92400e; }
+    .low-stock { color: var(--danger); font-weight: bold; }
+
+    /* Alerts & Helper Boxes */
+    .alert-banner {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem;
+    }
+    .alert-banner.danger { background: #fef2f2; border-color: #fca5a5; color: var(--danger); }
+    .calc-preview {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 18px;
+      font-size: 0.88rem;
+    }
+
+    /* Invoice Box */
+    .invoice-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+      padding: 12px; margin: 12px 0;
+    }
+    .search-box { max-width: 280px; }
+
+    /* Lock Box */
+    .lock-card {
+      text-align: center; padding: 36px 20px; border: 2px dashed #cbd5e1;
+      border-radius: 12px; background: #f8fafc; max-width: 460px; margin: 16px auto;
+    }
+    .lock-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 15px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 12px; max-width: 740px; width: 100%;
+      max-height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+      padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.22);
+    }
+    .modal-card.narrow { max-width: 450px; }
+    .modal-scroll { overflow-y: auto; flex: 1; }
+
+    @media print {
+      header, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .modal-backdrop { position: static; background: none; display: block !important; padding: 0; }
+      .modal-card { box-shadow: none; max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="brand-header">
+    <div class="tawfeek-logo" aria-label="لوجو كاش ستور">
+      <svg width="38" height="38" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="8" width="18" height="12" rx="2.2" stroke="#1e3a8a" stroke-width="2"/>
+        <circle cx="11" cy="14" r="2.4" fill="#f5b301"/>
+        <rect x="15.5" y="12" width="12" height="17" rx="2.8" fill="#1e3a8a"/>
+        <rect x="18" y="15.5" width="7" height="9" rx="1.2" fill="#f5b301"/>
+        <circle cx="21.5" cy="26" r="0.9" fill="#ffffff"/>
+      </svg>
+    </div>
+    <div>
+      <h1>
+        <span>Cash Store</span>
+        <span class="shop-tag" data-i18n="appTitle">كاش ستور</span>
+      </h1>
+      <div class="header-sub" id="todayDate"></div>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button type="button" class="panic-btn" onclick="quickHideProtected()" title="Alt+L" data-i18n="btnQuickHide">⚡ إخفاء سريع</button>
+    <button type="button" class="lock-btn" id="lockSessionHeaderBtn" onclick="lockCurrentTab()" style="display:none;" data-i18n="btnLockNow">🔒 قفل</button>
+    <button type="button" class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
+  </div>
+</header>
+
+<nav class="nav-tabs no-print">
+  <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)" data-i18n="tabDashboard">📊 الملخص اليومي</button>
+  <button type="button" class="tab-btn" data-tab="drawer" onclick="switchTab('drawer', this)" data-i18n="tabDrawer">🧰 الدرج والأرصدة</button>
+  <button type="button" class="tab-btn" data-tab="cash" onclick="switchTab('cash', this)" data-i18n="tabCash">💸 الكاش والمحافظ</button>
+  <button type="button" class="tab-btn" data-tab="sales" onclick="switchTab('sales', this)" data-i18n="tabSales">🛒 كاشير المبيعات</button>
+  <button type="button" class="tab-btn" data-tab="inventory" onclick="switchTab('inventory', this)" data-i18n="tabInventory">📦 المخزن والوارد</button>
+  <button type="button" class="tab-btn" data-tab="expenses" onclick="switchTab('expenses', this)" data-i18n="tabExpenses">🧾 المصاريف والديون</button>
+  <button type="button" class="tab-btn" data-tab="backup" onclick="switchTab('backup', this)" data-i18n="tabBackup">🔐 التقرير والنسخ</button>
+</nav>
+
+<div class="container no-print">
+
+  <div id="globalBackupBar"></div>
+
+  <!-- شريط التقارير اليومية المستقلة والدرج والفرق وإرسال الميل -->
+  <div id="drawer" class="section">
+    <section class="daily-audit-bar">
+    <div class="audit-top">
+      <div class="audit-title">📅 <span data-i18n="auditTitle">تقرير اليوم المستقل وجرد الدرج</span></div>
+      <div class="audit-controls">
+        <label for="reportDateInput" style="margin:0; font-size:0.84rem;" data-i18n="lblReportDate">تاريخ اليوم:</label>
+        <input type="date" id="reportDateInput" style="width:auto; padding:6px 10px;" onchange="changeReportDate(this.value)">
+        <button type="button" class="btn btn-outline" style="padding:6px 11px; font-size:0.84rem;" onclick="startNewReportDay()" data-i18n="btnNewDay">بدء يوم جديد</button>
+        
+      </div>
+    </div>
+
+    <div class="audit-grid">
+      <div class="form-group" style="margin:0;">
+        <label for="openingDrawerInput" data-i18n="lblOpeningDrawer">رصيد بداية الدرج (افتتاحي)</label>
+        <input type="number" step="any" id="openingDrawerInput" placeholder="0.00" oninput="updateDayAuditValues()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label for="actualDrawerInput" data-i18n="lblActualDrawer">الكاش الفعلي في الدرج آخر اليوم</label>
+        <input type="number" step="any" id="actualDrawerInput" placeholder="0.00" oninput="updateDayAuditValues()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-i18n="lblExpectedCashAudit">الكاش المتوقع في الدرج</label>
+        <div id="auditExpectedCashVal" style="padding:9px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; font-weight:800;">0</div>
+      </div>
+      <div class="diff-pill warn" id="auditDiffBox">
+        <span style="font-size:0.78rem; font-weight:700;" data-i18n="lblDrawerDiff">الفرق (الفعلي - المتوقع)</span>
+        <strong id="auditDiffText" style="font-size:1.05rem;">لم يُدخل بعد</strong>
+      </div>
+    </div>
+
+    <div class="days-history-strip" id="daysHistoryStrip"></div>
+  </section>
+  </div>
+
+  <!-- 1. الملخص اليومي -->
+  <div id="dashboard" class="section active">
+    <div id="dashLockScreen" class="panel">
+      <div class="lock-card">
+        <div class="lock-icon">🔐</div>
+        <h3 style="justify-content:center; border:none; padding-bottom:4px;" data-i18n-lock-title="1" data-i18n="dashLockTitle">الملخص اليومي محمي بكلمة مرور</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0;" data-i18n-lock-desc="1" data-i18n="dashLockDesc">أدخل كلمة المرور لعرض الملخص اليومي.</p>
+        <div class="form-group" style="margin-bottom:12px; text-align:start;">
+          <label data-i18n="lblPassword">كلمة المرور</label>
+          <input type="password" id="dashPassInput" data-i18n-ph="phPassword" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') unlockTarget('dashboard', 'dashPassInput')">
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="unlockTarget('dashboard', 'dashPassInput')" data-i18n-unlock-btn="1" data-i18n="btnUnlockDash">🔓 فتح الملخص اليومي</button>
+      </div>
+    </div>
+
+    <div id="dashUnlockedContent" style="display:none;">
+      <div id="dashAlertsBox"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue clickable" onclick="openBreakdownModal('drawer')">
+          <span data-i18n="cardDrawerCash">💵 الكاش الفعلي في الدرج</span>
+          <strong id="dashDrawerCash">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض التفاصيل ←</small>
+        </div>
+        <div class="stat-card blue clickable" onclick="openBreakdownModal('wallets')">
+          <span data-i18n="cardWalletsTotal">📲 إجمالي أرصدة المحافظ</span>
+          <strong id="dashWalletsTotal">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض التفاصيل ←</small>
+        </div>
+        <div class="stat-card clickable" onclick="openBreakdownModal('capital')">
+          <span data-i18n="cardTotalCapital">💰 إجمالي رأس مال الكاش (درج + محافظ)</span>
+          <strong id="dashTotalCashCapital">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض التفاصيل ←</small>
+        </div>
+        <div class="stat-card green clickable" onclick="openBreakdownModal('netProfit')">
+          <span data-i18n="cardNetProfit">📈 صافي الربح النهائي اليوم</span>
+          <strong id="dashNetProfit">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض التفاصيل ←</small>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card clickable" onclick="openBreakdownModal('sales')">
+          <span data-i18n="cardSalesRev">🛒 مبيعات البضاعة اليوم</span>
+          <strong id="dashSalesRevenue">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض الفواتير ←</small>
+        </div>
+        <div class="stat-card green clickable" onclick="openBreakdownModal('grossProfit')">
+          <span data-i18n="cardGrossProfit">✨ ربح البضاعة + عمولات الكاش</span>
+          <strong id="dashGrossProfit">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض التفاصيل ←</small>
+        </div>
+        <div class="stat-card red clickable" onclick="openBreakdownModal('expenses')">
+          <span data-i18n="cardExpenses">🧾 مصاريف اليوم</span>
+          <strong id="dashExpensesTotal">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض المصروفات ←</small>
+        </div>
+        <div class="stat-card clickable" onclick="openBreakdownModal('debts')">
+          <span data-i18n="cardDebts">🤝 إجمالي الديون المستحقة ليك</span>
+          <strong id="dashDebtsTotal">0</strong>
+          <small class="click-hint" data-i18n="hintClickDetails">اضغط لعرض الديون ←</small>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 data-i18n="panelDailySummary">ملخص حركة اليوم</h3>
+          <table>
+            <tr><td data-i18n="rowSalesProfit">صافي ربح مبيعات البضاعة</td><td id="dashSalesProfit" style="color:var(--success);font-weight:bold;">0</td></tr>
+            <tr><td data-i18n="rowCashComm">صافي عمولات الكاش والمحافظ</td><td id="dashCashCommission" style="color:var(--success);font-weight:bold;">0</td></tr>
+            <tr><td data-i18n="rowExpenses">إجمالي مصاريف اليوم</td><td id="dashExpensesRow" style="color:var(--danger);font-weight:bold;">0</td></tr>
+            <tr><td data-i18n="rowStockVal">قيمة المخزن الحالية (بسعر الجملة)</td><td id="dashStockValue">0</td></tr>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="panelWalletsNow">أرصدة المحافظ الحالية</h3>
+          <div id="dashWalletsList"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 data-i18n="panelPayBreakdown">💳 مبيعات اليوم حسب طريقة الدفع</h3>
+          <div id="dashPayBreakdown"></div>
+        </div>
+        <div class="panel">
+          <h3 data-i18n="panelLowStockAlert">⚠️ تنبيه النواقص في المخزن</h3>
+          <div id="dashLowStockList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. الكاش والمحافظ -->
+  <div id="cash" class="section">
+    <div class="panel panel-isolated">
+      <h3 data-i18n="panelSetupCash">🏦 قسم الدرج والأرصدة (تحديث أرصدة الدرج والمحافظ فقط — ليس حركة تحويل)</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="lblDrawerStart">كاش الدرج أول اليوم</label>
+          <input type="number" step="any" id="drawerStartInput" data-i18n-ph="phExample5000" placeholder="مثلاً: 5000">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblDrawerMin">حد الأمان للدرج (تنبيه عند الانخفاض)</label>
+          <input type="number" step="any" id="drawerMinInput" placeholder="مثلاً: 1000">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="setDrawerCash()" data-i18n="btnUpdateDrawer">تحديث كاش الدرج</button>
+        </div>
+      </div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="lblWalletName">اسم الخط / المحفظة</label>
+          <input type="text" id="newWalletName" data-i18n-ph="phWalletName" placeholder="مثلاً: فودافون 1 / إنستاباي / فوري">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblWalletBalance">الرصيد الحالي بالمحفظة</label>
+          <input type="number" step="any" id="newWalletBalance" data-i18n-ph="phExample10000" placeholder="مثلاً: 10000">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblWalletAlertCap">حد تنبيه الرصيد (أدنى أو أقصى)</label>
+          <input type="number" step="any" id="newWalletAlertCap" placeholder="اختياري">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="addOrUpdateWallet()" data-i18n="btnSaveWallet">حفظ / تحديث المحفظة</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="walletsTableWrap"></div>
+    </div>
+
+    <div style="height: 16px;"></div>
+
+    <div class="panel">
+      <h3 data-i18n="panelNewCashTx">🔄 قسم حركات التحويل (تحويل صادر / استلام وارد للعملاء)</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="lblTxType">نوع العملية</label>
+          <select id="cashTxType" onchange="updateCashCalcPreview()">
+            <option value="out" data-i18n="optTxOut">تحويل صادر (العميل دفع كاش وحولتله رصيد)</option>
+            <option value="in" data-i18n="optTxIn">استلام وارد (العميل حول رصيد وأخد كاش)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblTxWallet">المحفظة / الخط</label>
+          <select id="cashTxWallet"></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblTxAmount">المبلغ المحول</label>
+          <input type="number" step="any" id="cashTxAmount" placeholder="0" oninput="suggestCommissionIfEmpty(); updateCashCalcPreview();">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblTxFee">العمولة (مكسبك من العميل)</label>
+          <input type="number" step="any" id="cashTxFee" placeholder="0" oninput="updateCashCalcPreview()">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblTxNetFee">رسوم الشبكة (إن وجدت)</label>
+          <input type="number" step="any" id="cashTxNetworkFee" value="0" oninput="updateCashCalcPreview()">
+        </div>
+      </div>
+
+      <div class="calc-preview" id="cashCalcPreview">
+        <div><strong data-i18n="calcDrawerEffect">أثر الدرج:</strong> <span id="calcDrawerVal">0</span></div>
+        <div><strong data-i18n="calcWalletEffect">أثر المحفظة:</strong> <span id="calcWalletVal">0</span></div>
+        <div><strong data-i18n="calcNetFeeProfit">صافي ربح العملية:</strong> <span id="calcProfitVal" style="color:var(--success);">0</span></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="lblTxNote">ملاحظة / رقم العميل (اختياري)</label>
+          <input type="text" id="cashTxNote" data-i18n-ph="phTxNote" placeholder="رقم الموبايل أو اسم العميل">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-success" style="width:100%;" onclick="recordCashTx()" data-i18n="btnRecordTx">تسجيل حركة التحويل</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>
+        <span data-i18n="panelCashLog">سجل حركات الكاش اليوم</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="cashFilterType" style="width:auto; padding:6px 10px; font-size:0.85rem;" onchange="renderCashLog()">
+            <option value="all" data-i18n="filterAllTypes">كل العمليات</option>
+            <option value="out" data-i18n="badgeOut">تحويل صادر</option>
+            <option value="in" data-i18n="badgeIn">استلام وارد</option>
+          </select>
+          <input type="text" class="search-box" id="cashFilterSearch" data-i18n-ph="phSearchCash" placeholder="🔍 بحث بمحفظة أو رقم..." oninput="renderCashLog()">
+        </div>
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thTime">الوقت</th>
+              <th data-i18n="thType">النوع</th>
+              <th data-i18n="thWallet">المحفظة</th>
+              <th data-i18n="thAmount">المبلغ</th>
+              <th data-i18n="thFee">العمولة</th>
+              <th data-i18n="thNetProfit">صافي الربح</th>
+              <th data-i18n="thNote">ملاحظة</th>
+              <th data-i18n="thCancel">إلغاء</th>
+            </tr>
+          </thead>
+          <tbody id="cashTxTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. كاشير المبيعات -->
+  <div id="sales" class="section">
+    <div class="panel">
+      <h3 data-i18n="panelNewInvoice">🛒 إنشاء فاتورة بيع جديدة</h3>
+      <div class="form-row">
+        <div class="form-group" style="min-width:190px;">
+          <label data-i18n="lblSearchProd">بحث سريع عن الصنف</label>
+          <input type="text" id="saleProductSearch" data-i18n-ph="phSearchSaleProd" placeholder="🔍 اكتب اسم الصنف..." oninput="filterSaleProducts()">
+        </div>
+        <div class="form-group" style="flex:2; min-width:220px;">
+          <label data-i18n="lblSelectProd">اختر الصنف من المخزن</label>
+          <select id="saleProductSelect" onchange="fillSalePrice()"></select>
+        </div>
+        <div class="form-group" style="max-width:110px;">
+          <label data-i18n="lblQty">الكمية</label>
+          <input type="number" id="saleQty" value="1" min="1">
+        </div>
+        <div class="form-group" style="max-width:150px;">
+          <label data-i18n="lblUnitPrice">سعر البيع للقطعة</label>
+          <input type="number" step="any" id="saleUnitPrice">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end; min-width:150px;">
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="addItemToCart()" data-i18n="btnAddToCart">+ إضافة للفاتورة</button>
+        </div>
+      </div>
+
+      <div class="invoice-box">
+        <div style="font-weight:700; margin-bottom:8px;" data-i18n="lblCartTitle">سلة الفاتورة الحالية:</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thItem">الصنف</th>
+                <th data-i18n="thQty">الكمية</th>
+                <th data-i18n="thPrice">السعر</th>
+                <th data-i18n="thTotal">الإجمالي</th>
+                <th data-i18n="thDelete">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="cartTable"></tbody>
+          </table>
+        </div>
+        <div class="form-row" style="margin-top:12px; align-items:center;">
+          <div class="form-group">
+            <label data-i18n="lblDiscount">خصم على الفاتورة (اختياري)</label>
+            <input type="number" step="any" id="saleDiscount" value="0" min="0" oninput="renderCart()">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblPayMethod">طريقة الدفع</label>
+            <select id="salePayMethod" onchange="handlePayMethodChange()">
+              <option value="cash" data-i18n="optPayCash">كاش (يدخل الدرج فوراً)</option>
+              <option value="wallet" data-i18n="optPayWallet">محفظة إلكترونية (يدخل رصيد المحفظة)</option>
+              <option value="instapay" data-i18n="optPayInstaPay">إنستاباي InstaPay (يدخل رصيد الحساب)</option>
+              <option value="credit" data-i18n="optPayCredit">آجل / دين على عميل</option>
+            </select>
+          </div>
+          <div class="form-group" id="payWalletGroup" style="display:none;">
+            <label data-i18n="lblTargetWallet">اختر المحفظة / حساب إنستاباي</label>
+            <select id="saleWalletSelect"></select>
+          </div>
+          <div class="form-group" id="debtCustomerGroup" style="display:none;">
+            <label data-i18n="lblCustName">اسم العميل (للدين الآجل)</label>
+            <input type="text" id="saleCustomerName" data-i18n-ph="phCustName" placeholder="اكتب اسم العميل">
+          </div>
+          <div class="form-group">
+            <div style="font-size:0.85rem; color:var(--muted);" data-i18n="lblInvTotal">إجمالي الفاتورة</div>
+            <div id="cartTotalDisplay" style="font-size:1.35rem; font-weight:800; color:var(--primary);">0</div>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" style="width:100%;" onclick="checkoutInvoice()" data-i18n="btnCheckout">إتمام وحفظ الفاتورة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="panelInvoicesLog">سجل فواتير اليوم</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thTime">الوقت</th>
+              <th data-i18n="thItems">الأصناف</th>
+              <th data-i18n="thPayment">الدفع</th>
+              <th data-i18n="thTotal">الإجمالي</th>
+              <th data-i18n="thReceipt">إيصال</th>
+              <th data-i18n="thReturn">مرتجع</th>
+            </tr>
+          </thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. المخزن والوارد -->
+  <div id="inventory" class="section">
+    <div class="panel">
+      <h3 data-i18n="panelAddStock">📦 إضافة صنف جديد أو توريد بضاعة</h3>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label data-i18n="lblProdName">اسم الصنف (موبايل / جراب / اسكرينة / شاحن...)</label>
+          <input type="text" id="prodName" data-i18n-ph="phProdName" placeholder="مثلاً: شاحن سامسونج 25 وات">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblBuyPrice">سعر الشراء (الجملة)</label>
+          <input type="number" step="any" id="prodBuyPrice" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblSellPrice">سعر البيع (القطاعي)</label>
+          <input type="number" step="any" id="prodSellPrice" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblInQty">الكمية الواردة</label>
+          <input type="number" id="prodQty" placeholder="0">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="addProduct()" data-i18n="btnSaveStock">حفظ بالمخزن</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>
+        <span data-i18n="panelStockList">جرد المخزن الحالي</span>
+        <input type="text" class="search-box" id="inventorySearch" data-i18n-ph="phSearchStock" placeholder="🔍 ابحث باسم الصنف..." oninput="renderInventory()">
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thItem">الصنف</th>
+              <th data-i18n="thBuyPriceShort">سعر الشراء</th>
+              <th data-i18n="thSellPrice">سعر البيع</th>
+              <th data-i18n="thQty">الكمية</th>
+              <th data-i18n="thRestock">توريد كمية</th>
+              <th data-i18n="thDelete">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. المصاريف والديون -->
+  <div id="expenses" class="section">
+    <div class="grid-2">
+      <div class="panel">
+        <h3 data-i18n="panelExpenses">🧾 تسجيل مصروف يومي (تخصم من الدرج وصافي الربح)</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lblExpTitle">بند المصروف (إيجار / كهرباء / أكراميات / صيانة...)</label>
+            <input type="text" id="expTitle" data-i18n-ph="phExpTitle" placeholder="مثال: فاتورة كهرباء / غداء">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblAmount">المبلغ</label>
+            <input type="number" step="any" id="expAmount" placeholder="0">
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger" style="font-size:0.9rem; padding:9px 15px;" onclick="addExpense()" data-i18n="btnAddExp">تسجيل المصروف</button>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead><tr><th data-i18n="thTime">الوقت</th><th data-i18n="thExpItem">البند</th><th data-i18n="thAmount">المبلغ</th><th data-i18n="thDelete">حذف</th></tr></thead>
+            <tbody id="expensesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 data-i18n="panelDebts">🤝 سجل ديون العملاء (الآجل)</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lblCustNameShort">اسم العميل</label>
+            <input type="text" id="debtCustomerInput" data-i18n-ph="phCustNameShort" placeholder="اسم العميل">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblDueAmount">المبلغ المستحق</label>
+            <input type="number" step="any" id="debtAmountInput" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblNote">ملاحظة</label>
+            <input type="text" id="debtNoteInput" data-i18n-ph="phDebtNote" placeholder="تفاصيل الدين">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblCustPhone">موبايل العميل</label>
+            <input type="tel" id="debtPhoneInput" data-i18n-ph="phCustPhone" placeholder="01xxxxxxxxx (اختياري)">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addManualDebt()" data-i18n="btnAddDebt">إضافة دين جديد</button>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead><tr><th data-i18n="thCustomer">العميل</th><th data-i18n="thRemaining">المتبقي</th><th data-i18n="thNote">ملاحظة</th><th data-i18n="thPay">سداد</th><th data-i18n="thRemind">تذكير</th></tr></thead>
+            <tbody id="debtsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. التقرير والنسخ الاحتياطي -->
+  <div id="backup" class="section">
+    <div id="reportLockScreen" class="panel">
+      <div class="lock-card">
+        <div class="lock-icon">🔐</div>
+        <h3 style="justify-content:center; border:none; padding-bottom:4px;" data-i18n-lock-title="1" data-i18n="lockTitle">التقرير اليومي محمي بكلمة مرور</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0;" data-i18n-lock-desc="1" data-i18n="lockDesc">أدخل كلمة المرور لعرض التقرير اليومي وتصديره أو تقفيل اليوم.</p>
+        <div class="form-group" style="margin-bottom:12px; text-align:start;">
+          <label data-i18n="lblPassword">كلمة المرور</label>
+          <input type="password" id="reportPassInput" data-i18n-ph="phPassword" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') unlockTarget('backup', 'reportPassInput')">
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="unlockTarget('backup', 'reportPassInput')" data-i18n-unlock-btn="1" data-i18n="btnUnlock">🔓 فتح التقرير اليومي</button>
+      </div>
+    </div>
+
+    <div id="reportUnlockedContent" style="display:none;">
+      <div id="backupReminderBox"></div>
+
+      <div class="panel">
+        <h3>
+          <span data-i18n="panelDailyReport">📋 التقرير اليومي التفصيلي</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.82rem;" onclick="openEmailReportModal()" data-i18n="btnSendEmail">✉️ إرسال التقرير للميل</button>
+            <button type="button" class="btn btn-outline" style="padding:5px 12px; font-size:0.82rem;" onclick="lockTarget('backup')" data-i18n="btnLockNow">🔒 قفل</button>
+          </div>
+        </h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span data-i18n="repSalesCount">عدد فواتير اليوم</span>
+            <strong id="repSalesCountVal">0</strong>
+          </div>
+          <div class="stat-card">
+            <span data-i18n="repCashTxCount">عدد حركات الكاش اليوم</span>
+            <strong id="repCashTxCountVal">0</strong>
+          </div>
+          <div class="stat-card green">
+            <span data-i18n="cardGrossProfit">✨ ربح البضاعة + عمولات الكاش</span>
+            <strong id="repGrossProfitVal">0</strong>
+          </div>
+          <div class="stat-card green">
+            <span data-i18n="cardNetProfit">📈 صافي الربح النهائي اليوم</span>
+            <strong id="repNetProfitVal">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 data-i18n="panelMonthly">📅 التقرير الشهري والمقارنة</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lblMonth">الشهر</label>
+            <select id="monthlyMonthSelect" onchange="renderMonthlyReport()"></select>
+          </div>
+        </div>
+        <div class="stats-grid" style="margin-top:6px;">
+          <div class="stat-card"><span data-i18n="mSales">المبيعات</span><strong id="mSalesVal">0</strong></div>
+          <div class="stat-card green"><span data-i18n="mProfit">الأرباح</span><strong id="mProfitVal">0</strong></div>
+          <div class="stat-card"><span data-i18n="mExpenses">المصاريف</span><strong id="mExpensesVal">0</strong></div>
+          <div class="stat-card"><span data-i18n="mInvoices">عدد الفواتير</span><strong id="mInvoicesVal">0</strong></div>
+        </div>
+        <div id="monthlyCompareBox" style="margin-top:12px; font-size:0.92rem; line-height:1.8;"></div>
+        <h4 style="margin:16px 0 8px 0;" data-i18n="mTopProducts">أكتر ٥ أصناف بتبيع</h4>
+        <div class="table-wrap"><table><tbody id="monthlyTopProducts"></tbody></table></div>
+      </div>
+
+      <div class="panel">
+        <h3 data-i18n="panelBackup">⚙️ إدارة البيانات والنسخ الاحتياطي</h3>
+        <p style="color:var(--muted); font-size:0.9rem;" data-i18n="backupDesc">بياناتك محفوظة تلقائياً على هذا المتصفح. يُفضل تحميل نسخة احتياطية آخر كل يوم قبل تقفيل اليوم.</p>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" onclick="exportCSV()" data-i18n="btnExportCSV">📥 تصدير تقرير اليوم (Excel / CSV)</button>
+          <button type="button" class="btn btn-outline" onclick="backupJSON()" data-i18n="btnBackupJSON">💾 تحميل نسخة احتياطية كاملة (JSON)</button>
+          <label class="btn btn-outline" style="cursor:pointer; margin:0;">
+            <span data-i18n="btnRestoreJSON">📂 استعادة نسخة احتياطية</span>
+            <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;">
+          </label>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;">
+        <h4 style="margin:0 0 10px 0;" data-i18n="panelSecuritySettings">🛡️ إعدادات الأمان والقفل التلقائي</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="lblAutoLockMin">قفل تلقائي بعد عدم نشاط (دقائق، 0 = إيقاف)</label>
+            <input type="number" min="0" max="120" id="autoLockMinInput" onchange="updateAutoLockMinutes()">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblNewPass">تغيير كلمة المرور</label>
+            <input type="password" id="newReportPass" data-i18n-ph="phNewPass" placeholder="اكتب كلمة المرور الجديدة">
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="changeReportPassword()" data-i18n="btnSavePass">حفظ كلمة المرور</button>
+            <button type="button" class="btn btn-warning" onclick="resetSavedPassword()" data-i18n="btnResetPass">تصفير الباسورد</button>
+          </div>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;">
+        <button type="button" class="btn btn-danger" style="font-size:0.9rem; padding:9px 15px;" onclick="resetDailyLogs()" data-i18n="btnResetDay">🔄 تقفيل اليوم (تصفير سجلات اليوم والاحتفاظ بالمخزن والأرصدة والديون)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal" onclick="if(event.target===this) closeReceiptModal()">
+  <div class="modal-card narrow">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:1.05rem;" data-i18n="receiptTitle">🧾 ملخص فاتورة البيع</strong>
+      <button type="button" class="btn btn-outline no-print" style="padding:4px 10px; font-size:0.8rem;" onclick="closeReceiptModal()">✕</button>
+    </div>
+    <div id="receiptBody" style="font-size:0.92rem; line-height:1.7;"></div>
+    <div class="form-row no-print" style="margin-top:14px; margin-bottom:0;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.print()" data-i18n="btnPrintReceipt">🖨️ طباعة</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyReceiptText()" data-i18n="btnCopyReceipt">📋 نسخ الملخص</button>
+    </div>
+  </div>
+</div>
+
+<!-- Breakdown Details Modal -->
+<div class="modal-backdrop" id="breakdownModal" onclick="if(event.target===this) closeBreakdownModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+      <strong id="breakdownModalTitle" style="font-size:1.05rem;">التفاصيل</strong>
+      <button type="button" class="btn btn-danger" onclick="closeBreakdownModal()">✕</button>
+    </div>
+    <div class="modal-scroll" id="breakdownModalBody"></div>
+  </div>
+</div>
+
+<!-- Email Report Modal -->
+<div class="modal-backdrop" id="emailReportModal" onclick="if(event.target===this) closeEmailReportModal()">
+  <div class="modal-card narrow">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:1.05rem;" data-i18n="emailModalTitle">✉️ إرسال تقرير اليوم للميل</strong>
+      <button type="button" class="btn btn-danger" onclick="closeEmailReportModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="reportEmailTargetInput" data-i18n="lblTargetEmail">إيميل الاستلام</label>
+      <input type="email" id="reportEmailTargetInput" placeholder="owner@example.com" oninput="saveTargetEmail()">
+    </div>
+    <textarea id="emailReportPreview" rows="11" readonly style="background:#f8fafc; font-size:0.86rem; margin-bottom:12px;"></textarea>
+    <div class="form-row" style="margin-bottom:0;">
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyEmailReportText()" data-i18n="btnCopyReport">📋 نسخ التقرير</button>
+      <a id="emailMailtoLink" class="btn btn-success" style="flex:1; text-align:center;" data-i18n="btnOpenMailClient">فتح البريد وإرسال</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'cash_store_system_v6_5';
+  const DAILY_AUDIT_KEY = 'tawfeek_daily_audit_v1';
+  const REPORT_EMAIL_KEY = 'tawfeek_report_email_v1';
+  const LANG_KEY = 'cash_store_lang';
+  const PASS_KEY = 'cash_store_report_pass';
+  const AUTOLOCK_KEY = 'cash_store_autolock_min';
+  const LAST_BACKUP_KEY = 'cash_store_last_backup_date';
+  const BACKUP_DISMISS_KEY = 'cash_store_backup_banner_dismissed';
+
+  let currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+  let activeTabId = 'dashboard';
+  const unlockedTabs = { dashboard: false, backup: false };
+  let cart = [];
+  let autoLockTimer = null;
+  let lastReceiptPlainText = '';
+
+  function todayISO() {
+    const d = new Date();
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  let activeReportDate = todayISO();
+
+  function loadDailyAuditStore() {
+    try {
+      return JSON.parse(localStorage.getItem(DAILY_AUDIT_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveDailyAuditStore(obj) {
+    localStorage.setItem(DAILY_AUDIT_KEY, JSON.stringify(obj));
+  }
+
+  function getDayAudit(dateStr) {
+    const store = loadDailyAuditStore();
+    if (!store[dateStr]) {
+      store[dateStr] = {
+        openingDrawer: 0,
+        actualDrawer: ''
+      };
+      saveDailyAuditStore(store);
+    }
+    return store[dateStr];
+  }
+
+  function getSavedPassword() {
+    return localStorage.getItem(PASS_KEY) || '';
+  }
+
+  function getAutoLockMinutes() {
+    const v = parseInt(localStorage.getItem(AUTOLOCK_KEY) ?? '3', 10);
+    return isNaN(v) || v < 0 ? 0 : v;
+  }
+
+  function resetIdleTimer() {
+    if (autoLockTimer) clearTimeout(autoLockTimer);
+    const mins = getAutoLockMinutes();
+    if (mins > 0 && (unlockedTabs.dashboard || unlockedTabs.backup)) {
+      autoLockTimer = setTimeout(() => {
+        unlockedTabs.dashboard = false;
+        unlockedTabs.backup = false;
+        renderProtectedLockUI();
+      }, mins * 60 * 1000);
+    }
+  }
+
+  ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.altKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      quickHideProtected();
+    }
+  });
+
+  const i18n = {
+    ar: {
+      appTitle: 'كاش ستور',
+      tabDrawer: '🧰 الدرج والأرصدة',
+      langBtn: 'English',
+      currency: ' ج.م',
+      btnQuickHide: '⚡ إخفاء سريع',
+      auditTitle: 'تقرير اليوم المستقل وجرد الدرج',
+      lblReportDate: 'تاريخ اليوم:',
+      btnNewDay: 'بدء يوم جديد',
+      btnSendEmail: '✉️ إرسال التقرير للميل',
+      lblOpeningDrawer: 'رصيد بداية الدرج (افتتاحي)',
+      lblActualDrawer: 'الكاش الفعلي في الدرج آخر اليوم',
+      lblExpectedCashAudit: 'الكاش المتوقع في الدرج',
+      lblDrawerDiff: 'الفرق (الفعلي - المتوقع)',
+      diffNotEntered: 'لم يُدخل بعد',
+      diffMatched: 'مطابق (0.00)',
+      diffSurplus: 'زيادة +',
+      diffShortage: 'عجز ',
+      hintClickDetails: 'اضغط لعرض التفاصيل ←',
+      emailModalTitle: '✉️ إرسال تقرير اليوم للميل',
+      lblTargetEmail: 'إيميل الاستلام',
+      btnCopyReport: '📋 نسخ التقرير',
+      btnOpenMailClient: 'فتح البريد وإرسال',
+      tabDashboard: '📊 الملخص اليومي',
+      tabCash: '💸 الكاش والمحافظ',
+      tabSales: '🛒 كاشير المبيعات',
+      tabInventory: '📦 المخزن والوارد',
+      tabExpenses: '🧾 المصاريف والديون',
+      tabBackup: '🔐 التقرير والنسخ',
+      cardDrawerCash: '💵 الكاش الفعلي في الدرج',
+      cardWalletsTotal: '📲 إجمالي أرصدة المحافظ',
+      cardTotalCapital: '💰 إجمالي رأس مال الكاش (درج + محافظ)',
+      cardNetProfit: '📈 صافي الربح النهائي اليوم',
+      cardSalesRev: '🛒 مبيعات البضاعة اليوم',
+      cardGrossProfit: '✨ ربح البضاعة + عمولات الكاش',
+      cardExpenses: '🧾 مصاريف اليوم',
+      cardDebts: '🤝 إجمالي الديون المستحقة ليك',
+      panelDailySummary: 'ملخص حركة اليوم',
+      rowSalesProfit: 'صافي ربح مبيعات البضاعة',
+      rowCashComm: 'صافي عمولات الكاش والمحافظ',
+      rowExpenses: 'إجمالي مصاريف اليوم',
+      rowStockVal: 'قيمة المخزن الحالية (بسعر الجملة)',
+      panelWalletsNow: 'أرصدة المحافظ الحالية',
+      panelPayBreakdown: '💳 مبيعات اليوم حسب طريقة الدفع',
+      panelLowStockAlert: '⚠️ تنبيه النواقص في المخزن',
+      panelSetupCash: '🏦 قسم الدرج والأرصدة (تحديث أرصدة الدرج والمحافظ فقط — ليس حركة تحويل)',
+      lblDrawerStart: 'كاش الدرج أول اليوم',
+      lblDrawerMin: 'حد الأمان للدرج (تنبيه عند الانخفاض)',
+      phExample5000: 'مثلاً: 5000',
+      btnUpdateDrawer: 'تحديث كاش الدرج',
+      lblWalletName: 'اسم الخط / المحفظة',
+      phWalletName: 'مثلاً: فودافون 1 / إنستاباي / فوري',
+      lblWalletBalance: 'الرصيد الحالي بالمحفظة',
+      lblWalletAlertCap: 'حد تنبيه الرصيد (أدنى أو أقصى)',
+      phExample10000: 'مثلاً: 10000',
+      btnSaveWallet: 'حفظ / تحديث المحفظة',
+      panelNewCashTx: '🔄 قسم حركات التحويل (تحويل صادر / استلام وارد للعملاء)',
+      lblTxType: 'نوع العملية',
+      optTxOut: 'تحويل صادر (العميل دفع كاش وحولتله رصيد)',
+      optTxIn: 'استلام وارد (العميل حول رصيد وأخد كاش)',
+      lblTxWallet: 'المحفظة / الخط',
+      lblTxAmount: 'المبلغ المحول',
+      lblTxFee: 'العمولة (مكسبك من العميل)',
+      lblTxNetFee: 'رسوم الشبكة (إن وجدت)',
+      calcDrawerEffect: 'أثر الدرج:',
+      calcWalletEffect: 'أثر المحفظة:',
+      calcNetFeeProfit: 'صافي ربح العملية:',
+      lblTxNote: 'ملاحظة / رقم العميل (اختياري)',
+      phTxNote: 'رقم الموبايل أو اسم العميل',
+      btnRecordTx: 'تسجيل حركة التحويل',
+      panelCashLog: 'سجل حركات الكاش اليوم',
+      filterAllTypes: 'كل العمليات',
+      phSearchCash: '🔍 بحث بمحفظة أو رقم...',
+      thTime: 'الوقت',
+      thType: 'النوع',
+      thWallet: 'المحفظة',
+      thAmount: 'المبلغ',
+      thFee: 'العمولة',
+      thNetProfit: 'صافي الربح',
+      thNote: 'ملاحظة',
+      thCancel: 'إلغاء',
+      panelNewInvoice: '🛒 إنشاء فاتورة بيع جديدة',
+      lblSearchProd: 'بحث سريع عن الصنف',
+      phSearchSaleProd: '🔍 اكتب اسم الصنف...',
+      lblSelectProd: 'اختر الصنف من المخزن',
+      lblQty: 'الكمية',
+      lblUnitPrice: 'سعر البيع للقطعة',
+      btnAddToCart: '+ إضافة للفاتورة',
+      lblCartTitle: 'سلة الفاتورة الحالية:',
+      thItem: 'الصنف',
+      thQty: 'الكمية',
+      thPrice: 'السعر',
+      thTotal: 'الإجمالي',
+      thDelete: 'حذف',
+      lblDiscount: 'خصم على الفاتورة (اختياري)',
+      lblPayMethod: 'طريقة الدفع',
+      optPayCash: 'كاش (يدخل الدرج فوراً)',
+      optPayWallet: 'محفظة إلكترونية (يدخل رصيد المحفظة)',
+      optPayInstaPay: 'إنستاباي InstaPay (يدخل رصيد الحساب)',
+      optPayCredit: 'آجل / دين على عميل',
+      lblTargetWallet: 'اختر المحفظة / حساب إنستاباي',
+      lblCustName: 'اسم العميل (للدين الآجل)',
+      phCustName: 'اكتب اسم العميل',
+      lblInvTotal: 'إجمالي الفاتورة',
+      btnCheckout: 'إتمام وحفظ الفاتورة',
+      panelInvoicesLog: 'سجل فواتير اليوم',
+      thItems: 'الأصناف',
+      thPayment: 'الدفع',
+      thReceipt: 'إيصال',
+      thReturn: 'مرتجع',
+      panelAddStock: '📦 إضافة صنف جديد أو توريد بضاعة',
+      lblProdName: 'اسم الصنف (موبايل / جراب / اسكرينة / شاحن...)',
+      phProdName: 'مثلاً: شاحن سامسونج 25 وات',
+      lblBuyPrice: 'سعر الشراء (الجملة)',
+      thBuyPriceShort: 'سعر الشراء',
+      lblSellPrice: 'سعر البيع (القطاعي)',
+      lblInQty: 'الكمية الواردة',
+      btnSaveStock: 'حفظ بالمخزن',
+      panelStockList: 'جرد المخزن الحالي',
+      phSearchStock: '🔍 ابحث باسم الصنف...',
+      thSellPrice: 'سعر البيع',
+      thRestock: 'توريد كمية',
+      panelExpenses: '🧾 تسجيل مصروف يومي (تخصم من الدرج وصافي الربح)',
+      lblExpTitle: 'بند المصروف (إيجار / كهرباء / أكراميات / صيانة...)',
+      phExpTitle: 'مثال: فاتورة كهرباء / غداء',
+      lblAmount: 'المبلغ',
+      btnAddExp: 'تسجيل المصروف',
+      thExpItem: 'البند',
+      panelDebts: '🤝 سجل ديون العملاء (الآجل)',
+      lblCustNameShort: 'اسم العميل',
+      phCustNameShort: 'اسم العميل',
+      lblDueAmount: 'المبلغ المستحق',
+      lblNote: 'ملاحظة',
+      phDebtNote: 'تفاصيل الدين',
+      lblCustPhone: 'موبايل العميل',
+      phCustPhone: '01xxxxxxxxx (اختياري)',
+      thRemind: 'تذكير',
+      btnRemindWA: '📱 واتساب',
+      btnAddDebt: 'إضافة دين جديد',
+      thCustomer: 'العميل',
+      thRemaining: 'المتبقي',
+      thPay: 'سداد',
+      dashLockTitle: 'الملخص اليومي محمي بكلمة مرور',
+      dashLockDesc: 'أدخل كلمة المرور لعرض الملخص اليومي.',
+      btnUnlockDash: '🔓 فتح الملخص اليومي',
+      lockTitle: 'التقرير اليومي محمي بكلمة مرور',
+      lockDesc: 'أدخل كلمة المرور لعرض التقرير اليومي وتصديره أو تقفيل اليوم.',
+      setPassTitle: 'تعيين كلمة مرور للملخص والتقرير',
+      setPassDesc: 'أول مرة: اختر كلمة مرور واحدة لحماية الملخص والتقرير.',
+      lblPassword: 'كلمة المرور',
+      phPassword: 'أدخل كلمة المرور...',
+      btnUnlock: '🔓 فتح التقرير اليومي',
+      btnSetPass: '🔐 حفظ كلمة المرور والفتح',
+      btnLockNow: '🔒 قفل',
+      panelDailyReport: '📋 التقرير اليومي التفصيلي',
+      repSalesCount: 'عدد فواتير اليوم',
+      repCashTxCount: 'عدد حركات الكاش اليوم',
+      panelMonthly: '📅 التقرير الشهري والمقارنة',
+      lblMonth: 'الشهر',
+      mSales: 'المبيعات',
+      mProfit: 'الأرباح',
+      mExpenses: 'المصاريف',
+      mInvoices: 'عدد الفواتير',
+      mTopProducts: 'أكتر ٥ أصناف بتبيع',
+      mVsPrev: 'مقارنة بـ',
+      mPrevNone: 'مفيش شهر قبل كده للمقارنة.',
+      mNoData: 'مفيش بيانات في الشهر ده.',
+      mPieces: 'قطعة',
+      panelBackup: '⚙️ إدارة البيانات والنسخ الاحتياطي',
+      backupDesc: 'بياناتك محفوظة تلقائياً على هذا المتصفح. يُفضل تحميل نسخة احتياطية آخر كل يوم قبل تقفيل اليوم.',
+      btnExportCSV: '📥 تصدير تقرير اليوم (Excel / CSV)',
+      btnBackupJSON: '💾 تحميل نسخة احتياطية كاملة (JSON)',
+      btnRestoreJSON: '📂 استعادة نسخة احتياطية',
+      panelSecuritySettings: '🛡️ إعدادات الأمان والقفل التلقائي',
+      lblAutoLockMin: 'قفل تلقائي بعد عدم نشاط (دقائق، 0 = إيقاف)',
+      lblNewPass: 'تغيير كلمة المرور',
+      phNewPass: 'اكتب كلمة المرور الجديدة',
+      btnSavePass: 'حفظ كلمة المرور',
+      btnResetPass: 'تصفير الباسورد',
+      btnResetDay: '🔄 تقفيل اليوم (تصفير سجلات اليوم والاحتفاظ بالمخزن والأرصدة والديون)',
+      receiptTitle: '🧾 ملخص فاتورة البيع',
+      btnPrintReceipt: '🖨️ طباعة',
+      btnCopyReceipt: '📋 نسخ الملخص',
+      btnViewReceipt: 'عرض',
+      badgeOut: 'تحويل صادر',
+      badgeIn: 'استلام وارد',
+      badgeCash: 'كاش',
+      badgeWallet: 'محفظة: ',
+      badgeInstaPay: 'إنستاباي: ',
+      badgeCredit: 'آجل: ',
+      btnRestockSmall: '+ توريد',
+      btnPaySmall: 'تحصيل / سداد',
+      selectProdDefault: '-- اختر الصنف --',
+      availableTxt: 'متاح',
+      noLowStock: 'لا توجد أصناف منخفضة حالياً.',
+      noBackupToday: 'لم يتم أخذ نسخة احتياطية اليوم بعد — يُنصح بتحميل نسخة قبل تقفيل اليوم.',
+      backupNeverShort: 'مفيش نسخة احتياطية قبل كده.',
+      backupToday: 'آخر نسخة احتياطية: النهاردة.',
+      backupLastLine: 'آخر نسخة احتياطية من {n} يوم.',
+      backupBannerTail: 'بياناتك محفوظة على المتصفح ده بس، لو اتمسحت بياناته تروح كلها.',
+      btnBackupNow: '💾 نزّل نسخة',
+      btnLater: 'بعدين',
+    },
+    en: {
+      appTitle: 'Cash Store',
+      tabDrawer: '🧰 Drawer & Balances',
+      langBtn: 'عربي',
+      currency: ' EGP',
+      btnQuickHide: '⚡ Quick Hide',
+      auditTitle: 'Independent Daily Report & Drawer Audit',
+      lblReportDate: 'Report Date:',
+      btnNewDay: 'Start New Day',
+      btnSendEmail: '✉️ Send Report by Email',
+      lblOpeningDrawer: 'Opening Drawer Cash',
+      lblActualDrawer: 'Actual Drawer Cash (End of Day)',
+      lblExpectedCashAudit: 'Expected Drawer Cash',
+      lblDrawerDiff: 'Difference (Actual - Expected)',
+      diffNotEntered: 'Not entered yet',
+      diffMatched: 'Balanced (0.00)',
+      diffSurplus: 'Surplus +',
+      diffShortage: 'Shortage ',
+      hintClickDetails: 'Click for details ←',
+      emailModalTitle: '✉️ Send Daily Report via Email',
+      lblTargetEmail: 'Recipient Email',
+      btnCopyReport: '📋 Copy Report',
+      btnOpenMailClient: 'Open Mail & Send',
+      tabDashboard: '📊 Daily Summary',
+      tabCash: '💸 Cash & Wallets',
+      tabSales: '🛒 POS & Sales',
+      tabInventory: '📦 Inventory',
+      tabExpenses: '🧾 Expenses & Debts',
+      tabBackup: '🔐 Report & Backup',
+      cardDrawerCash: '💵 Actual Drawer Cash',
+      cardWalletsTotal: '📲 Total Wallets Balance',
+      cardTotalCapital: '💰 Total Cash Capital (Drawer + Wallets)',
+      cardNetProfit: '📈 Net Profit Today',
+      cardSalesRev: '🛒 Product Sales Today',
+      cardGrossProfit: '✨ Product Profit + Cash Commissions',
+      cardExpenses: '🧾 Expenses Today',
+      cardDebts: '🤝 Total Customer Debts',
+      panelDailySummary: 'Daily Activity Summary',
+      rowSalesProfit: 'Product Sales Net Profit',
+      rowCashComm: 'Cash & Wallets Net Commissions',
+      rowExpenses: 'Total Expenses Today',
+      rowStockVal: 'Current Inventory Value (Cost)',
+      panelWalletsNow: 'Current Wallets Balances',
+      panelPayBreakdown: '💳 Today Sales by Payment Method',
+      panelLowStockAlert: '⚠️ Low Stock Alerts',
+      panelSetupCash: '🏦 Drawer & Balances Section (Update Drawer & Wallets Only — Not a Transfer)',
+      lblDrawerStart: 'Drawer Cash Balance',
+      lblDrawerMin: 'Drawer Safety Alert (Low Cash)',
+      phExample5000: 'e.g. 5000',
+      btnUpdateDrawer: 'Update Drawer',
+      lblWalletName: 'Line / Wallet Name',
+      phWalletName: 'e.g. Vodafone 1 / InstaPay / Fawry',
+      lblWalletBalance: 'Current Wallet Balance',
+      lblWalletAlertCap: 'Alert Threshold (Min / Cap)',
+      phExample10000: 'e.g. 10000',
+      btnSaveWallet: 'Save / Update Wallet',
+      panelNewCashTx: '🔄 Transfer Transactions Section (Transfer Out / Receive In)',
+      lblTxType: 'Transaction Type',
+      optTxOut: 'Transfer Out (Customer pays cash, you send balance)',
+      optTxIn: 'Receive In (Customer sends balance, takes cash)',
+      lblTxWallet: 'Wallet / Line',
+      lblTxAmount: 'Transfer Amount',
+      lblTxFee: 'Commission (Your fee)',
+      lblTxNetFee: 'Network Fee (if any)',
+      calcDrawerEffect: 'Drawer Impact:',
+      calcWalletEffect: 'Wallet Impact:',
+      calcNetFeeProfit: 'Net Profit:',
+      lblTxNote: 'Note / Customer Phone (Optional)',
+      phTxNote: 'Phone number or customer name',
+      btnRecordTx: 'Record Transfer',
+      panelCashLog: 'Today Cash Transactions Log',
+      filterAllTypes: 'All Types',
+      phSearchCash: '🔍 Search wallet or phone...',
+      thTime: 'Time',
+      thType: 'Type',
+      thWallet: 'Wallet',
+      thAmount: 'Amount',
+      thFee: 'Commission',
+      thNetProfit: 'Net Profit',
+      thNote: 'Note',
+      thCancel: 'Cancel',
+      panelNewInvoice: '🛒 Create New Sales Invoice',
+      lblSearchProd: 'Quick Item Search',
+      phSearchSaleProd: '🔍 Type item name...',
+      lblSelectProd: 'Select Item from Stock',
+      lblQty: 'Quantity',
+      lblUnitPrice: 'Unit Selling Price',
+      btnAddToCart: '+ Add to Invoice',
+      lblCartTitle: 'Current Invoice Cart:',
+      thItem: 'Item',
+      thQty: 'Qty',
+      thPrice: 'Price',
+      thTotal: 'Total',
+      thDelete: 'Delete',
+      lblDiscount: 'Invoice Discount (Optional)',
+      lblPayMethod: 'Payment Method',
+      optPayCash: 'Cash (Added to drawer immediately)',
+      optPayWallet: 'E-Wallet (Added to wallet balance)',
+      optPayInstaPay: 'InstaPay (Added to account balance)',
+      optPayCredit: 'Credit / Customer Debt',
+      lblTargetWallet: 'Select Wallet / InstaPay Account',
+      lblCustName: 'Customer Name (for Credit)',
+      phCustName: 'Enter customer name',
+      lblInvTotal: 'Invoice Total',
+      btnCheckout: 'Complete & Save Invoice',
+      panelInvoicesLog: 'Today Invoices Log',
+      thItems: 'Items',
+      thPayment: 'Payment',
+      thReceipt: 'Receipt',
+      thReturn: 'Return',
+      panelAddStock: '📦 Add New Item or Restock',
+      lblProdName: 'Item Name (Phone / Case / Screen / Charger...)',
+      phProdName: 'e.g. Samsung 25W Charger',
+      lblBuyPrice: 'Buy Price (Wholesale)',
+      thBuyPriceShort: 'Buy Price',
+      lblSellPrice: 'Sell Price (Retail)',
+      lblInQty: 'Incoming Qty',
+      btnSaveStock: 'Save to Stock',
+      panelStockList: 'Current Inventory',
+      phSearchStock: '🔍 Search item name...',
+      thSellPrice: 'Sell Price',
+      thRestock: 'Restock',
+      panelExpenses: '🧾 Daily Expense (Deducted from Drawer & Net Profit)',
+      lblExpTitle: 'Expense Description (Rent / Electricity / Bills...)',
+      phExpTitle: 'e.g. Electricity bill / Lunch',
+      lblAmount: 'Amount',
+      btnAddExp: 'Record Expense',
+      thExpItem: 'Description',
+      panelDebts: '🤝 Customer Debts (Credit)',
+      lblCustNameShort: 'Customer Name',
+      phCustNameShort: 'Customer name',
+      lblDueAmount: 'Due Amount',
+      lblNote: 'Note',
+      phDebtNote: 'Debt details',
+      lblCustPhone: 'Customer mobile',
+      phCustPhone: '01xxxxxxxxx (optional)',
+      thRemind: 'Remind',
+      btnRemindWA: '📱 WhatsApp',
+      btnAddDebt: 'Add Debt',
+      thCustomer: 'Customer',
+      thRemaining: 'Remaining',
+      thPay: 'Settle',
+      dashLockTitle: 'Daily Summary is Password Protected',
+      dashLockDesc: 'Enter the password to view the daily summary.',
+      btnUnlockDash: '🔓 Unlock Daily Summary',
+      lockTitle: 'Daily Report is Password Protected',
+      lockDesc: 'Enter password to view, export, or close the daily report.',
+      setPassTitle: 'Set Password for Summary & Report',
+      setPassDesc: 'First time: set one password to protect summary and report.',
+      lblPassword: 'Password',
+      phPassword: 'Enter password...',
+      btnUnlock: '🔓 Unlock Daily Report',
+      btnSetPass: '🔐 Set Password & Open',
+      btnLockNow: '🔒 Lock',
+      panelDailyReport: '📋 Detailed Daily Report',
+      repSalesCount: 'Today Invoices Count',
+      repCashTxCount: 'Today Cash Transactions',
+      panelMonthly: '📅 Monthly Report & Comparison',
+      lblMonth: 'Month',
+      mSales: 'Sales',
+      mProfit: 'Profit',
+      mExpenses: 'Expenses',
+      mInvoices: 'Invoices',
+      mTopProducts: 'Top 5 selling items',
+      mVsPrev: 'Compared to',
+      mPrevNone: 'No earlier month to compare with yet.',
+      mNoData: 'No data in this month.',
+      mPieces: 'pcs',
+      panelBackup: '⚙️ Data Management & Backup',
+      backupDesc: 'Your data is saved automatically in this browser. Download a backup daily before closing the day.',
+      btnExportCSV: '📥 Export Today Report (Excel / CSV)',
+      btnBackupJSON: '💾 Download Full Backup (JSON)',
+      btnRestoreJSON: '📂 Restore Backup',
+      panelSecuritySettings: '🛡️ Security & Auto-Lock Settings',
+      lblAutoLockMin: 'Auto-lock after idle (minutes, 0 = off)',
+      lblNewPass: 'Change Password',
+      phNewPass: 'Enter new password',
+      btnSavePass: 'Save Password',
+      btnResetPass: 'Reset Password',
+      btnResetDay: '🔄 Close Day (Reset daily logs, keep stock, balances & debts)',
+      receiptTitle: '🧾 Sales Invoice Summary',
+      btnPrintReceipt: '🖨️ Print',
+      btnCopyReceipt: '📋 Copy Summary',
+      btnViewReceipt: 'View',
+      badgeOut: 'Transfer Out',
+      badgeIn: 'Receive In',
+      badgeCash: 'Cash',
+      badgeWallet: 'Wallet: ',
+      badgeInstaPay: 'InstaPay: ',
+      badgeCredit: 'Credit: ',
+      btnRestockSmall: '+ Restock',
+      btnPaySmall: 'Collect / Pay',
+      selectProdDefault: '-- Select Item --',
+      availableTxt: 'Available',
+      noLowStock: 'No low-stock items right now.',
+      noBackupToday: 'No backup downloaded today yet — recommended before closing the day.',
+      backupNeverShort: 'No backup taken yet.',
+      backupToday: 'Last backup: today.',
+      backupLastLine: 'Last backup was {n} days ago.',
+      backupBannerTail: 'Your data lives in this browser only. If its data is cleared, it is all gone.',
+      btnBackupNow: '💾 Download backup',
+      btnLater: 'Later',
+    }
+  };
+
+  function t(key) {
+    return (i18n[currentLang] && i18n[currentLang][key]) || key;
+  }
+
+  function renderProtectedLockUI() {
+    const hasPass = !!getSavedPassword();
+    const headerLockBtn = document.getElementById('lockSessionHeaderBtn');
+
+    const map = [
+      {
+        tab: 'dashboard',
+        lockEl: document.getElementById('dashLockScreen'),
+        contentEl: document.getElementById('dashUnlockedContent'),
+        inputEl: document.getElementById('dashPassInput')
+      },
+      {
+        tab: 'backup',
+        lockEl: document.getElementById('reportLockScreen'),
+        contentEl: document.getElementById('reportUnlockedContent'),
+        inputEl: document.getElementById('reportPassInput')
+      }
+    ];
+
+    map.forEach(item => {
+      const isOpen = !!unlockedTabs[item.tab];
+      item.lockEl.style.display = isOpen ? 'none' : 'block';
+      item.contentEl.style.display = isOpen ? 'block' : 'none';
+      if (!isOpen && item.inputEl) {
+        item.inputEl.value = '';
+      }
+    });
+
+    const showHeaderLock = (activeTabId === 'dashboard' || activeTabId === 'backup') && !!unlockedTabs[activeTabId];
+    headerLockBtn.style.display = showHeaderLock ? 'inline-block' : 'none';
+
+    document.querySelectorAll('[data-i18n-lock-title]').forEach(el => {
+      const defaultKey = el.getAttribute('data-i18n');
+      el.textContent = hasPass ? t(defaultKey) : t('setPassTitle');
+    });
+    document.querySelectorAll('[data-i18n-lock-desc]').forEach(el => {
+      const defaultKey = el.getAttribute('data-i18n');
+      el.textContent = hasPass ? t(defaultKey) : t('setPassDesc');
+    });
+    document.querySelectorAll('[data-i18n-unlock-btn]').forEach(el => {
+      const defaultKey = el.getAttribute('data-i18n');
+      el.textContent = hasPass ? t(defaultKey) : t('btnSetPass');
+    });
+
+    resetIdleTimer();
+  }
+
+  function unlockTarget(targetTab, inputId) {
+    const inputEl = document.getElementById(inputId);
+    const entered = inputEl.value;
+    const saved = getSavedPassword();
+
+    if (!saved) {
+      if (!entered || entered.trim().length < 3) {
+        return alert(currentLang === 'ar' ? 'اكتب كلمة مرور (3 أحرف أو أرقام على الأقل)' : 'Enter a password (at least 3 characters)');
+      }
+      localStorage.setItem(PASS_KEY, entered.trim());
+      inputEl.value = '';
+      unlockedTabs[targetTab] = true;
+      renderProtectedLockUI();
+      alert(currentLang === 'ar' ? 'تم تعيين كلمة المرور بنجاح!' : 'Password set successfully!');
+      return;
+    }
+
+    if (entered === saved) {
+      inputEl.value = '';
+      unlockedTabs[targetTab] = true;
+      renderProtectedLockUI();
+    } else {
+      alert(currentLang === 'ar' ? 'كلمة المرور غير صحيحة!' : 'Incorrect password!');
+      inputEl.value = '';
+      inputEl.focus();
+    }
+  }
+
+  function lockTarget(targetTab) {
+    unlockedTabs[targetTab] = false;
+    renderProtectedLockUI();
+  }
+
+  function lockCurrentTab() {
+    if (activeTabId === 'dashboard' || activeTabId === 'backup') {
+      unlockedTabs[activeTabId] = false;
+      renderProtectedLockUI();
+    }
+  }
+
+  function quickHideProtected() {
+    unlockedTabs.dashboard = false;
+    unlockedTabs.backup = false;
+    renderProtectedLockUI();
+    if (activeTabId === 'dashboard' || activeTabId === 'backup') {
+      const cashBtn = document.querySelector('.tab-btn[data-tab="cash"]');
+      switchTab('cash', cashBtn);
+    }
+  }
+
+  function updateAutoLockMinutes() {
+    const val = parseInt(document.getElementById('autoLockMinInput').value, 10);
+    const clean = isNaN(val) || val < 0 ? 0 : val;
+    localStorage.setItem(AUTOLOCK_KEY, String(clean));
+    document.getElementById('autoLockMinInput').value = clean;
+    resetIdleTimer();
+  }
+
+  function changeReportPassword() {
+    const newPass = document.getElementById('newReportPass').value.trim();
+    if (!newPass || newPass.length < 3) {
+      return alert(currentLang === 'ar' ? 'اكتب كلمة مرور جديدة (3 أحرف/أرقام على الأقل)' : 'Enter a new password (at least 3 chars)');
+    }
+    localStorage.setItem(PASS_KEY, newPass);
+    document.getElementById('newReportPass').value = '';
+    unlockedTabs.dashboard = false;
+    unlockedTabs.backup = false;
+    renderProtectedLockUI();
+    alert(currentLang === 'ar' ? 'تم تحديث كلمة المرور بنجاح!' : 'Password updated!');
+  }
+
+  function resetSavedPassword() {
+    const msg = currentLang === 'ar'
+      ? 'تصفير كلمة المرور الحالية؟ ستتمكن من تعيين كلمة مرور جديدة عند فتح الملخص أو التقرير.'
+      : 'Reset current password? You will be asked to set a new one next time.';
+    if (!confirm(msg)) return;
+    localStorage.removeItem(PASS_KEY);
+    unlockedTabs.dashboard = false;
+    unlockedTabs.backup = false;
+    renderProtectedLockUI();
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langToggleBtn').textContent = t('langBtn');
+    document.getElementById('autoLockMinInput').value = getAutoLockMinutes();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      el.placeholder = t(key);
+    });
+    renderProtectedLockUI();
+    renderCart();
+    renderAll();
+  }
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    localStorage.setItem(LANG_KEY, currentLang);
+    applyLanguage();
+  }
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    drawerCash: 0,
+    drawerMinAlert: 0,
+    wallets: [{ id: 1, name: 'Vodafone Cash 1', balance: 0, alertCap: 0 }],
+    products: [],
+    sales: [],
+    cashTxs: [],
+    expenses: [],
+    debts: [],
+    dayArchive: {}
+  };
+
+  function snapshotDay() {
+    if (!state.dayArchive) state.dayArchive = {};
+    const items = {};
+    state.sales.forEach(sl => (sl.items || []).forEach(it => {
+      const k = it.prodName || it.name || '-';
+      items[k] = (items[k] || 0) + (Number(it.qty) || 0);
+    }));
+    state.dayArchive[todayISO()] = {
+      sales: state.sales.reduce((a, sl) => a + (Number(sl.total) || 0), 0),
+      profit: state.sales.reduce((a, sl) => a + (Number(sl.profit) || 0), 0) + state.cashTxs.reduce((a, tx) => a + (Number(tx.profit) || 0), 0),
+      expenses: state.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0),
+      count: state.sales.length,
+      items
+    };
+  }
+
+  function saveState() {
+    snapshotDay();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function changeReportDate(newDate) {
+    if (!newDate) return;
+    activeReportDate = newDate;
+    getDayAudit(activeReportDate);
+    renderAll();
+  }
+
+  function startNewReportDay() {
+    activeReportDate = todayISO();
+    document.getElementById('reportDateInput').value = activeReportDate;
+    getDayAudit(activeReportDate);
+    renderAll();
+  }
+
+  function updateDayAuditValues() {
+    const rec = getDayAudit(activeReportDate);
+    rec.openingDrawer = parseFloat(document.getElementById('openingDrawerInput').value) || 0;
+    const rawActual = document.getElementById('actualDrawerInput').value;
+    rec.actualDrawer = rawActual === '' ? '' : parseFloat(rawActual);
+    const store = loadDailyAuditStore();
+    store[activeReportDate] = rec;
+    saveDailyAuditStore(store);
+    renderDailyAuditPanel();
+  }
+
+  function computeExpectedDrawerForDay(rec) {
+    const opening = Number(rec.openingDrawer) || 0;
+    const cashSales = state.sales.filter(s => s.payMethod === 'cash').reduce((sum, s) => sum + Number(s.total || 0), 0);
+    const cashOutDelta = state.cashTxs.filter(tx => tx.type === 'out').reduce((sum, tx) => sum + (Number(tx.amount || 0) + Number(tx.fee || 0)), 0);
+    const cashInDelta = state.cashTxs.filter(tx => tx.type === 'in').reduce((sum, tx) => sum + (Number(tx.amount || 0) - Number(tx.fee || 0)), 0);
+    const expSum = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    return opening + cashSales + cashOutDelta - cashInDelta - expSum;
+  }
+
+  function renderDailyAuditPanel() {
+    document.getElementById('reportDateInput').value = activeReportDate;
+    const rec = getDayAudit(activeReportDate);
+    document.getElementById('openingDrawerInput').value = rec.openingDrawer ?? 0;
+    document.getElementById('actualDrawerInput').value = rec.actualDrawer ?? '';
+
+    const expected = computeExpectedDrawerForDay(rec);
+    document.getElementById('auditExpectedCashVal').textContent = expected.toLocaleString() + t('currency');
+
+    const hasActual = rec.actualDrawer !== '' && rec.actualDrawer !== null && rec.actualDrawer !== undefined && !isNaN(Number(rec.actualDrawer));
+    const diffBox = document.getElementById('auditDiffBox');
+    const diffText = document.getElementById('auditDiffText');
+    diffBox.className = 'diff-pill';
+
+    if (!hasActual) {
+      diffBox.classList.add('warn');
+      diffText.textContent = t('diffNotEntered');
+    } else {
+      const diff = Number(rec.actualDrawer) - expected;
+      if (Math.abs(diff) < 0.005) {
+        diffBox.classList.add('ok');
+        diffText.textContent = t('diffMatched');
+      } else if (diff > 0) {
+        diffBox.classList.add('ok');
+        diffText.textContent = `${t('diffSurplus')}${diff.toLocaleString()}${t('currency')}`;
+      } else {
+        diffBox.classList.add('bad');
+        diffText.textContent = `${t('diffShortage')}${diff.toLocaleString()}${t('currency')}`;
+      }
+    }
+
+    const store = loadDailyAuditStore();
+    const dates = Object.keys(store).sort().reverse();
+    document.getElementById('daysHistoryStrip').innerHTML = dates.map(d =>
+      `<button type="button" class="day-pill-btn ${d === activeReportDate ? 'active' : ''}" onclick="changeReportDate('${d}')">${d}</button>`
+    ).join('');
+  }
+
+  function switchTab(tabId, btn) {
+    if (activeTabId === 'dashboard' && tabId !== 'dashboard') {
+      unlockedTabs.dashboard = false;
+    }
+    if (activeTabId === 'backup' && tabId !== 'backup') {
+      unlockedTabs.backup = false;
+    }
+
+    activeTabId = tabId;
+    if (tabId === 'dashboard' || tabId === 'backup') {
+      unlockedTabs[tabId] = false;
+    }
+
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    renderProtectedLockUI();
+    if (tabId === 'dashboard') {
+      setTimeout(() => document.getElementById('dashPassInput')?.focus(), 50);
+    } else if (tabId === 'backup') {
+      setTimeout(() => document.getElementById('reportPassInput')?.focus(), 50);
+    } else if (tabId === 'sales') {
+      setTimeout(() => document.getElementById('saleProductSearch')?.focus(), 50);
+    }
+  }
+
+  // --- Breakdown Modal ---
+  function openBreakdownModal(type) {
+    if (!unlockedTabs.dashboard) return;
+    const titleEl = document.getElementById('breakdownModalTitle');
+    const bodyEl = document.getElementById('breakdownModalBody');
+    const walletsTotal = state.wallets.reduce((sum, w) => sum + w.balance, 0);
+    const salesRev = state.sales.reduce((sum, s) => sum + s.total, 0);
+    const salesProfit = state.sales.reduce((sum, s) => sum + s.profit, 0);
+    const cashProfit = state.cashTxs.reduce((sum, tx) => sum + tx.profit, 0);
+    const expensesTotal = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+    const debtsTotal = state.debts.reduce((sum, d) => sum + d.amount, 0);
+    const grossProfit = salesProfit + cashProfit;
+    const netProfit = grossProfit - expensesTotal;
+
+    if (type === 'sales') {
+      titleEl.textContent = `${t('cardSalesRev')} (${activeReportDate})`;
+      bodyEl.innerHTML = state.sales.length ? `
+        <table>
+          <thead><tr><th>${t('thTime')}</th><th>${t('thItems')}</th><th>${t('thPayment')}</th><th>${t('thTotal')}</th></tr></thead>
+          <tbody>${state.sales.map(s => `<tr><td>${s.time}</td><td>${s.summary || s.prodName}</td><td>${formatPaymentBadge(s)}</td><td><strong>${s.total}${t('currency')}</strong></td></tr>`).join('')}</tbody>
+        </table>
+      ` : `<div style="padding:18px; color:var(--muted);">${currentLang === 'ar' ? 'لا توجد فواتير مسجلة.' : 'No invoices recorded.'}</div>`;
+    } else if (type === 'expenses') {
+      titleEl.textContent = `${t('cardExpenses')} (${activeReportDate})`;
+      bodyEl.innerHTML = state.expenses.length ? `
+        <table>
+          <thead><tr><th>${t('thTime')}</th><th>${t('thExpItem')}</th><th>${t('thAmount')}</th></tr></thead>
+          <tbody>${state.expenses.map(e => `<tr><td>${e.time}</td><td>${e.title}</td><td style="color:var(--danger);font-weight:bold;">-${e.amount}${t('currency')}</td></tr>`).join('')}</tbody>
+        </table>
+      ` : `<div style="padding:18px; color:var(--muted);">${currentLang === 'ar' ? 'لا توجد مصروفات مسجلة.' : 'No expenses recorded.'}</div>`;
+    } else if (type === 'debts') {
+      titleEl.textContent = t('cardDebts');
+      bodyEl.innerHTML = state.debts.length ? `
+        <table>
+          <thead><tr><th>${t('thCustomer')}</th><th>${t('thRemaining')}</th><th>${t('thNote')}</th></tr></thead>
+          <tbody>${state.debts.map(d => `<tr><td><strong>${d.customer}</strong></td><td style="color:var(--danger);font-weight:bold;">${d.amount}${t('currency')}</td><td>${d.note}</td></tr>`).join('')}</tbody>
+        </table>
+      ` : `<div style="padding:18px; color:var(--muted);">${currentLang === 'ar' ? 'لا توجد ديون مستحقة.' : 'No pending debts.'}</div>`;
+    } else if (type === 'wallets') {
+      titleEl.textContent = t('cardWalletsTotal');
+      bodyEl.innerHTML = `
+        <table>
+          <thead><tr><th>${t('thWallet')}</th><th>${t('lblWalletBalance')}</th></tr></thead>
+          <tbody>${state.wallets.map(w => `<tr><td>${w.name}</td><td><strong>${w.balance.toLocaleString()}${t('currency')}</strong></td></tr>`).join('')}</tbody>
+        </table>
+      `;
+    } else {
+      titleEl.textContent = `${t('panelDailySummary')} (${activeReportDate})`;
+      bodyEl.innerHTML = `
+        <table>
+          <tbody>
+            <tr><th>${t('cardDrawerCash')}</th><td>${state.drawerCash.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('cardWalletsTotal')}</th><td>${walletsTotal.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('cardTotalCapital')}</th><td><strong>${(state.drawerCash + walletsTotal).toLocaleString()}${t('currency')}</strong></td></tr>
+            <tr><th>${t('cardSalesRev')}</th><td>${salesRev.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('rowSalesProfit')}</th><td>${salesProfit.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('rowCashComm')}</th><td>${cashProfit.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('cardGrossProfit')}</th><td>${grossProfit.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('cardExpenses')}</th><td>-${expensesTotal.toLocaleString()}${t('currency')}</td></tr>
+            <tr><th>${t('cardNetProfit')}</th><td><strong style="color:var(--success);">${netProfit.toLocaleString()}${t('currency')}</strong></td></tr>
+            <tr><th>${t('cardDebts')}</th><td>${debtsTotal.toLocaleString()}${t('currency')}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById('breakdownModal').classList.add('open');
+  }
+
+  function closeBreakdownModal() {
+    document.getElementById('breakdownModal').classList.remove('open');
+  }
+
+  // --- Email Report Modal ---
+  function saveTargetEmail() {
+    localStorage.setItem(REPORT_EMAIL_KEY, document.getElementById('reportEmailTargetInput').value.trim());
+    refreshEmailLink();
+  }
+
+  function buildEmailReportText() {
+    const rec = getDayAudit(activeReportDate);
+    const expected = computeExpectedDrawerForDay(rec);
+    const hasActual = rec.actualDrawer !== '' && rec.actualDrawer !== null && rec.actualDrawer !== undefined && !isNaN(Number(rec.actualDrawer));
+    const diffLabel = !hasActual
+      ? t('diffNotEntered')
+      : Math.abs(Number(rec.actualDrawer) - expected) < 0.005
+      ? t('diffMatched')
+      : (Number(rec.actualDrawer) - expected) > 0
+      ? `${t('diffSurplus')}${(Number(rec.actualDrawer) - expected).toLocaleString()}${t('currency')}`
+      : `${t('diffShortage')}${(Number(rec.actualDrawer) - expected).toLocaleString()}${t('currency')}`;
+
+    const walletsTotal = state.wallets.reduce((sum, w) => sum + w.balance, 0);
+    const salesRev = state.sales.reduce((sum, s) => sum + s.total, 0);
+    const salesProfit = state.sales.reduce((sum, s) => sum + s.profit, 0);
+    const cashProfit = state.cashTxs.reduce((sum, tx) => sum + tx.profit, 0);
+    const expensesTotal = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+    const debtsTotal = state.debts.reduce((sum, d) => sum + d.amount, 0);
+    const netProfit = salesProfit + cashProfit - expensesTotal;
+
+    return [
+      `كاش ستور — تقرير يوم: ${activeReportDate}`,
+      `-----------------------------------------`,
+      `رصيد بداية الدرج: ${(Number(rec.openingDrawer) || 0).toLocaleString()}${t('currency')}`,
+      `الكاش المتوقع في الدرج: ${expected.toLocaleString()}${t('currency')}`,
+      `الكاش الفعلي في الدرج: ${hasActual ? Number(rec.actualDrawer).toLocaleString() + t('currency') : t('diffNotEntered')}`,
+      `الفرق: ${diffLabel}`,
+      `إجمالي أرصدة المحافظ: ${walletsTotal.toLocaleString()}${t('currency')}`,
+      `مبيعات البضاعة (${state.sales.length} فاتورة): ${salesRev.toLocaleString()}${t('currency')}`,
+      `حركات الكاش (${state.cashTxs.length} حركة) — عمولات: ${cashProfit.toLocaleString()}${t('currency')}`,
+      `مصاريف اليوم (${state.expenses.length} بند): ${expensesTotal.toLocaleString()}${t('currency')}`,
+      `صافي الربح النهائي اليوم: ${netProfit.toLocaleString()}${t('currency')}`,
+      `إجمالي ديون العملاء: ${debtsTotal.toLocaleString()}${t('currency')}`
+    ].join('\n');
+  }
+
+  function refreshEmailLink() {
+    const to = document.getElementById('reportEmailTargetInput').value.trim();
+    const bodyText = document.getElementById('emailReportPreview').value;
+    const subject = `تقرير كاش ستور - ${activeReportDate}`;
+    document.getElementById('emailMailtoLink').href =
+      `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+  }
+
+  function openEmailReportModal() {
+    document.getElementById('reportEmailTargetInput').value = localStorage.getItem(REPORT_EMAIL_KEY) || '';
+    document.getElementById('emailReportPreview').value = buildEmailReportText();
+    refreshEmailLink();
+    document.getElementById('emailReportModal').classList.add('open');
+  }
+
+  function closeEmailReportModal() {
+    document.getElementById('emailReportModal').classList.remove('open');
+  }
+
+  function copyEmailReportText() {
+    const txt = document.getElementById('emailReportPreview').value;
+    navigator.clipboard?.writeText(txt).then(() => {
+      alert(currentLang === 'ar' ? 'تم نسخ نص التقرير!' : 'Report copied!');
+    });
+  }
+
+  // --- Cash & Wallets ---
+  function setDrawerCash() {
+    const val = parseFloat(document.getElementById('drawerStartInput').value);
+    const minAlert = parseFloat(document.getElementById('drawerMinInput').value);
+    if (!isNaN(val)) {
+      state.drawerCash = val;
+      document.getElementById('drawerStartInput').value = '';
+    }
+    if (!isNaN(minAlert) && minAlert >= 0) {
+      state.drawerMinAlert = minAlert;
+    }
+    saveState();
+  }
+
+  function addOrUpdateWallet() {
+    const name = document.getElementById('newWalletName').value.trim();
+    const balance = parseFloat(document.getElementById('newWalletBalance').value);
+    const alertCap = parseFloat(document.getElementById('newWalletAlertCap').value) || 0;
+    if (!name || isNaN(balance)) return alert(currentLang === 'ar' ? 'أدخل اسم المحفظة والرصيد' : 'Enter wallet name and balance');
+
+    const existing = state.wallets.find(w => w.name === name);
+    if (existing) {
+      existing.balance = balance;
+      existing.alertCap = alertCap;
+    } else {
+      state.wallets.push({ id: Date.now(), name, balance, alertCap });
+    }
+
+    document.getElementById('newWalletName').value = '';
+    document.getElementById('newWalletBalance').value = '';
+    document.getElementById('newWalletAlertCap').value = '';
+    saveState();
+  }
+
+  function deleteWallet(id) {
+    if (!confirm(currentLang === 'ar' ? 'حذف هذه المحفظة؟' : 'Delete this wallet?')) return;
+    state.wallets = state.wallets.filter(w => w.id !== id);
+    saveState();
+  }
+
+  function suggestCommissionIfEmpty() {
+    const amt = parseFloat(document.getElementById('cashTxAmount').value);
+    const feeEl = document.getElementById('cashTxFee');
+    if (feeEl.value === '' && !isNaN(amt) && amt > 0) {
+      const suggested = Math.max(5, Math.round((amt * 0.01) / 5) * 5);
+      feeEl.placeholder = `${currentLang === 'ar' ? 'مقترح' : 'Sug'}: ${suggested}`;
+    }
+  }
+
+  function updateCashCalcPreview() {
+    const type = document.getElementById('cashTxType').value;
+    const amount = parseFloat(document.getElementById('cashTxAmount').value) || 0;
+    const fee = parseFloat(document.getElementById('cashTxFee').value) || 0;
+    const netFee = parseFloat(document.getElementById('cashTxNetworkFee').value) || 0;
+
+    let drawerDelta = 0;
+    let walletDelta = 0;
+    if (amount > 0) {
+      if (type === 'out') {
+        drawerDelta = amount + fee;
+        walletDelta = -(amount + netFee);
+      } else {
+        drawerDelta = -(amount - fee);
+        walletDelta = amount;
+      }
+    }
+    const netProfit = fee - netFee;
+    document.getElementById('calcDrawerVal').textContent = (drawerDelta >= 0 ? '+' : '') + drawerDelta + t('currency');
+    document.getElementById('calcWalletVal').textContent = (walletDelta >= 0 ? '+' : '') + walletDelta + t('currency');
+    document.getElementById('calcProfitVal').textContent = (netProfit >= 0 ? '+' : '') + netProfit + t('currency');
+  }
+
+  function recordCashTx() {
+    const type = document.getElementById('cashTxType').value;
+    const walletId = parseInt(document.getElementById('cashTxWallet').value);
+    const amount = parseFloat(document.getElementById('cashTxAmount').value);
+    const fee = parseFloat(document.getElementById('cashTxFee').value) || 0;
+    const netFee = parseFloat(document.getElementById('cashTxNetworkFee').value) || 0;
+    const note = document.getElementById('cashTxNote').value.trim();
+
+    if (!walletId || isNaN(amount) || amount <= 0) {
+      return alert(currentLang === 'ar' ? 'تأكد من اختيار المحفظة وإدخال المبلغ' : 'Select wallet and enter valid amount');
+    }
+    const wallet = state.wallets.find(w => w.id === walletId);
+    if (!wallet) return;
+
+    if (type === 'out') {
+      if (wallet.balance < (amount + netFee)) {
+        return alert(currentLang === 'ar' ? 'رصيد المحفظة غير كافٍ لإتمام التحويل!' : 'Insufficient wallet balance!');
+      }
+      wallet.balance -= (amount + netFee);
+      state.drawerCash += (amount + fee);
+    } else {
+      const cashToGive = amount - fee;
+      if (state.drawerCash < cashToGive) {
+        return alert(currentLang === 'ar' ? 'الكاش في الدرج غير كافٍ لتسليم العميل!' : 'Insufficient drawer cash!');
+      }
+      wallet.balance += amount;
+      state.drawerCash -= cashToGive;
+    }
+
+    const profit = fee - netFee;
+    state.cashTxs.unshift({
+      id: Date.now(),
+      time: new Date().toLocaleTimeString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
+      type, walletId, walletName: wallet.name, amount, fee, netFee, profit, note
+    });
+
+    document.getElementById('cashTxAmount').value = '';
+    document.getElementById('cashTxFee').value = '';
+    document.getElementById('cashTxFee').placeholder = '0';
+    document.getElementById('cashTxNetworkFee').value = '0';
+    document.getElementById('cashTxNote').value = '';
+    updateCashCalcPreview();
+    saveState();
+  }
+
+  function deleteCashTx(id) {
+    const tx = state.cashTxs.find(t => t.id === id);
+    if (!tx || !confirm(currentLang === 'ar' ? 'إلغاء العملية واسترجاع الأرصدة؟' : 'Cancel transaction and revert balances?')) return;
+    const wallet = state.wallets.find(w => w.id === tx.walletId);
+    if (wallet) {
+      if (tx.type === 'out') {
+        wallet.balance += (tx.amount + tx.netFee);
+        state.drawerCash -= (tx.amount + tx.fee);
+      } else {
+        wallet.balance -= tx.amount;
+        state.drawerCash += (tx.amount - tx.fee);
+      }
+    }
+    state.cashTxs = state.cashTxs.filter(t => t.id !== id);
+    saveState();
+  }
+
+  function renderCashLog() {
+    const fType = document.getElementById('cashFilterType')?.value || 'all';
+    const q = (document.getElementById('cashFilterSearch')?.value || '').trim().toLowerCase();
+
+    const rows = state.cashTxs.filter(tx => {
+      if (fType !== 'all' && tx.type !== fType) return false;
+      if (q) {
+        const hay = `${tx.walletName} ${tx.note || ''} ${tx.amount}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('cashTxTable').innerHTML = rows.map(tx => `
+      <tr>
+        <td>${tx.time}</td>
+        <td><span class="badge ${tx.type === 'out' ? 'badge-out' : 'badge-in'}">${tx.type === 'out' ? t('badgeOut') : t('badgeIn')}</span></td>
+        <td>${tx.walletName}</td>
+        <td>${tx.amount}${t('currency')}</td>
+        <td>${tx.fee}${t('currency')}</td>
+        <td style="color:var(--success);font-weight:bold;">+${tx.profit}${t('currency')}</td>
+        <td>${tx.note || '-'}</td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteCashTx(${tx.id})">${t('thCancel')}</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // --- Inventory ---
+  function addProduct() {
+    const name = document.getElementById('prodName').value.trim();
+    const buyPrice = parseFloat(document.getElementById('prodBuyPrice').value);
+    const sellPrice = parseFloat(document.getElementById('prodSellPrice').value);
+    const qty = parseInt(document.getElementById('prodQty').value);
+
+    if (!name || isNaN(buyPrice) || isNaN(sellPrice) || isNaN(qty) || qty <= 0) {
+      return alert(currentLang === 'ar' ? 'يرجى إدخال جميع بيانات الصنف بشكل صحيح' : 'Please enter valid item details');
+    }
+
+    const existing = state.products.find(p => p.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      const totalOldCost = existing.buyPrice * existing.qty;
+      const totalNewCost = buyPrice * qty;
+      const newTotalQty = existing.qty + qty;
+      existing.buyPrice = parseFloat(((totalOldCost + totalNewCost) / newTotalQty).toFixed(2));
+      existing.sellPrice = sellPrice;
+      existing.qty = newTotalQty;
+    } else {
+      state.products.push({ id: Date.now(), name, buyPrice, sellPrice, qty });
+    }
+
+    document.getElementById('prodName').value = '';
+    document.getElementById('prodBuyPrice').value = '';
+    document.getElementById('prodSellPrice').value = '';
+    document.getElementById('prodQty').value = '';
+    saveState();
+  }
+
+  function restockProduct(id) {
+    const prod = state.products.find(p => p.id === id);
+    if (!prod) return;
+    const addQty = parseInt(prompt(currentLang === 'ar'
+      ? `توريد كمية جديدة لـ "${prod.name}" (الكمية الحالية: ${prod.qty}):`
+      : `Restock "${prod.name}" (Current qty: ${prod.qty}):`));
+    if (isNaN(addQty) || addQty <= 0) return;
+
+    const newBuyInput = prompt(currentLang === 'ar'
+      ? `سعر الجملة للكمية الجديدة:`
+      : `Unit cost for new batch:`, prod.buyPrice);
+    const newBuy = parseFloat(newBuyInput);
+    if (isNaN(newBuy) || newBuy < 0) return alert(currentLang === 'ar' ? 'سعر غير صحيح' : 'Invalid price');
+
+    const totalCost = (prod.buyPrice * prod.qty) + (newBuy * addQty);
+    const totalQty = prod.qty + addQty;
+    prod.buyPrice = parseFloat((totalCost / totalQty).toFixed(2));
+    prod.qty = totalQty;
+    saveState();
+  }
+
+  function deleteProduct(id) {
+    if (!confirm(currentLang === 'ar' ? 'حذف الصنف من المخزن نهائياً؟' : 'Delete this item permanently?')) return;
+    state.products = state.products.filter(p => p.id !== id);
+    saveState();
+  }
+
+  // --- Sales & Invoices ---
+  function filterSaleProducts() {
+    const q = (document.getElementById('saleProductSearch')?.value || '').trim().toLowerCase();
+    const saleSelect = document.getElementById('saleProductSelect');
+    const prevVal = saleSelect.value;
+
+    const matches = state.products.filter(p => !q || p.name.toLowerCase().includes(q));
+    saleSelect.innerHTML = `<option value="">${t('selectProdDefault')}</option>` + matches.map(p =>
+      `<option value="${p.id}" ${p.qty === 0 ? 'disabled' : ''}>${p.name} (${t('availableTxt')}: ${p.qty}) - ${p.sellPrice}${t('currency')}</option>`
+    ).join('');
+
+    if (prevVal && matches.some(p => String(p.id) === String(prevVal))) {
+      saleSelect.value = prevVal;
+    } else if (q && matches.length > 0) {
+      saleSelect.value = String(matches[0].id);
+      fillSalePrice();
+    } else {
+      document.getElementById('saleUnitPrice').value = '';
+    }
+  }
+
+  function fillSalePrice() {
+    const id = parseInt(document.getElementById('saleProductSelect').value);
+    const prod = state.products.find(p => p.id === id);
+    if (prod) document.getElementById('saleUnitPrice').value = prod.sellPrice;
+  }
+
+  function addItemToCart() {
+    const id = parseInt(document.getElementById('saleProductSelect').value);
+    const qty = parseInt(document.getElementById('saleQty').value);
+    const unitPrice = parseFloat(document.getElementById('saleUnitPrice').value);
+
+    const prod = state.products.find(p => p.id === id);
+    if (!prod) return alert(currentLang === 'ar' ? 'اختر صنفاً أولاً' : 'Select an item first');
+    if (isNaN(qty) || qty <= 0) return alert(currentLang === 'ar' ? 'أدخل كمية صحيحة' : 'Enter valid quantity');
+    if (isNaN(unitPrice) || unitPrice < 0) return alert(currentLang === 'ar' ? 'أدخل سعر بيع صحيح' : 'Enter valid price');
+
+    const inCartQty = cart.filter(i => i.prodId === id).reduce((s, i) => s + i.qty, 0);
+    if (inCartQty + qty > prod.qty) {
+      return alert(currentLang === 'ar' ? `الكمية المتاحة في المخزن (${prod.qty}) غير كافية!` : `Only ${prod.qty} available in stock!`);
+    }
+
+    const total = unitPrice * qty;
+    const profit = (unitPrice - prod.buyPrice) * qty;
+    cart.push({ prodId: prod.id, prodName: prod.name, qty, unitPrice, buyPrice: prod.buyPrice, total, profit });
+
+    document.getElementById('saleQty').value = '1';
+    renderCart();
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function getCartNetTotal() {
+    const sub = cart.reduce((s, i) => s + i.total, 0);
+    const disc = Math.max(0, parseFloat(document.getElementById('saleDiscount')?.value) || 0);
+    return Math.max(0, sub - disc);
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('cartTable');
+    tbody.innerHTML = cart.map((item, idx) => `
+      <tr>
+        <td>${item.prodName}</td>
+        <td>${item.qty}</td>
+        <td>${item.unitPrice}${t('currency')}</td>
+        <td><strong>${item.total}${t('currency')}</strong></td>
+        <td><button type="button" class="btn btn-danger" onclick="removeCartItem(${idx})">${t('thDelete')}</button></td>
+      </tr>
+    `).join('');
+    document.getElementById('cartTotalDisplay').textContent = getCartNetTotal().toLocaleString() + t('currency');
+  }
+
+  function handlePayMethodChange() {
+    const method = document.getElementById('salePayMethod').value;
+    document.getElementById('debtCustomerGroup').style.display = method === 'credit' ? 'block' : 'none';
+    document.getElementById('payWalletGroup').style.display = (method === 'wallet' || method === 'instapay') ? 'block' : 'none';
+  }
+
+  function checkoutInvoice() {
+    if (cart.length === 0) return alert(currentLang === 'ar' ? 'أضف أصنافاً للفاتورة أولاً' : 'Add items to invoice first');
+    const payMethod = document.getElementById('salePayMethod').value;
+    const customerName = document.getElementById('saleCustomerName').value.trim();
+    const walletId = parseInt(document.getElementById('saleWalletSelect').value);
+    const discount = Math.max(0, parseFloat(document.getElementById('saleDiscount').value) || 0);
+
+    if (payMethod === 'credit' && !customerName) {
+      return alert(currentLang === 'ar' ? 'يرجى كتابة اسم العميل لتسجيل الفاتورة بالآجل' : 'Enter customer name for credit sale');
+    }
+
+    let selectedWallet = null;
+    if (payMethod === 'wallet' || payMethod === 'instapay') {
+      selectedWallet = state.wallets.find(w => w.id === walletId);
+      if (!selectedWallet) {
+        return alert(currentLang === 'ar' ? 'أضف واختر محفظة أو حساب إنستاباي أولاً من تاب الكاش والمحافظ' : 'Please add and select a wallet or InstaPay account in Cash & Wallets tab');
+      }
+    }
+
+    for (const item of cart) {
+      const prod = state.products.find(p => p.id === item.prodId);
+      if (!prod || prod.qty < item.qty) {
+        return alert(currentLang === 'ar' ? `نفدت أو قلت كمية الصنف: ${item.prodName}` : `Insufficient stock for: ${item.prodName}`);
+      }
+      prod.qty -= item.qty;
+    }
+
+    const rawTotal = cart.reduce((s, i) => s + i.total, 0);
+    const invoiceTotal = Math.max(0, rawTotal - discount);
+    const invoiceProfit = cart.reduce((s, i) => s + i.profit, 0) - discount;
+    const summaryText = cart.map(i => `${i.prodName} (${i.qty})`).join(' + ');
+
+    if (payMethod === 'cash') {
+      state.drawerCash += invoiceTotal;
+    } else if ((payMethod === 'wallet' || payMethod === 'instapay') && selectedWallet) {
+      selectedWallet.balance += invoiceTotal;
+    } else if (payMethod === 'credit') {
+      state.debts.unshift({
+        id: Date.now(),
+        customer: customerName,
+        amount: invoiceTotal,
+        note: `Invoice: ${summaryText}`
+      });
+    }
+
+    state.sales.unshift({
+      id: Date.now(),
+      time: new Date().toLocaleTimeString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
+      summary: summaryText,
+      items: [...cart],
+      discount,
+      payMethod,
+      walletId: selectedWallet ? selectedWallet.id : null,
+      walletName: selectedWallet ? selectedWallet.name : '',
+      customerName,
+      total: invoiceTotal,
+      profit: invoiceProfit
+    });
+
+    cart = [];
+    document.getElementById('saleCustomerName').value = '';
+    document.getElementById('saleDiscount').value = '0';
+    renderCart();
+    saveState();
+  }
+
+  function openReceiptModal(saleId) {
+    const s = state.sales.find(x => x.id === saleId);
+    if (!s) return;
+    const itemsHtml = (s.items || []).map(i =>
+      `<div>• ${i.prodName} × ${i.qty} = <strong>${i.total}${t('currency')}</strong></div>`
+    ).join('');
+    const discHtml = s.discount ? `<div>${t('lblDiscount')}: -${s.discount}${t('currency')}</div>` : '';
+    const custHtml = s.customerName ? `<div>${t('thCustomer')}: ${s.customerName}</div>` : '';
+    const walHtml = s.walletName ? `<div>${t('thWallet')}: ${s.walletName}</div>` : '';
+
+    document.getElementById('receiptBody').innerHTML = `
+      <div><strong>${t('appTitle')}</strong> — ${s.time}</div>
+      <hr style="border:0;border-top:1px dashed #cbd5e1;margin:8px 0;">
+      ${itemsHtml}
+      ${discHtml}
+      ${walHtml}
+      ${custHtml}
+      <hr style="border:0;border-top:1px dashed #cbd5e1;margin:8px 0;">
+      <div style="font-size:1.1rem;"><strong>${t('lblInvTotal')}: ${s.total}${t('currency')}</strong></div>
+    `;
+
+    lastReceiptPlainText = [
+      `${t('appTitle')} (${s.time})`,
+      ...(s.items || []).map(i => `- ${i.prodName} x${i.qty}: ${i.total}${t('currency')}`),
+      s.discount ? `Discount: -${s.discount}${t('currency')}` : '',
+      `Total: ${s.total}${t('currency')}`
+    ].filter(Boolean).join('\\n');
+
+    document.getElementById('receiptModal').style.display = 'flex';
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').style.display = 'none';
+  }
+
+  function copyReceiptText() {
+    if (!lastReceiptPlainText) return;
+    navigator.clipboard?.writeText(lastReceiptPlainText).then(() => {
+      alert(currentLang === 'ar' ? 'تم نسخ ملخص الفاتورة!' : 'Receipt copied!');
+    });
+  }
+
+  function deleteSale(id) {
+    const sale = state.sales.find(s => s.id === id);
+    if (!sale || !confirm(currentLang === 'ar' ? 'إلغاء الفاتورة وإرجاع البضاعة للمخزن؟' : 'Return invoice and restore stock?')) return;
+
+    (sale.items || []).forEach(item => {
+      const prod = state.products.find(p => p.id === item.prodId);
+      if (prod) prod.qty += item.qty;
+    });
+
+    if (sale.payMethod === 'cash') {
+      state.drawerCash -= sale.total;
+    } else if (sale.payMethod === 'wallet' || sale.payMethod === 'instapay') {
+      const w = state.wallets.find(wal => wal.id === sale.walletId);
+      if (w) w.balance -= sale.total;
+    }
+    state.sales = state.sales.filter(s => s.id !== id);
+    saveState();
+  }
+
+  function formatPaymentBadge(s) {
+    if (s.payMethod === 'credit') {
+      return `<span class="badge badge-credit">${t('badgeCredit')}${s.customerName}</span>`;
+    }
+    if (s.payMethod === 'wallet') {
+      return `<span class="badge badge-wallet">${t('badgeWallet')}${s.walletName || '-'}</span>`;
+    }
+    if (s.payMethod === 'instapay') {
+      return `<span class="badge badge-instapay">${t('badgeInstaPay')}${s.walletName || '-'}</span>`;
+    }
+    return `<span class="badge badge-cash">${t('badgeCash')}</span>`;
+  }
+
+  // --- Expenses & Debts ---
+  function addExpense() {
+    const title = document.getElementById('expTitle').value.trim();
+    const amount = parseFloat(document.getElementById('expAmount').value);
+    if (!title || isNaN(amount) || amount <= 0) return alert(currentLang === 'ar' ? 'أدخل بند المصروف والمبلغ' : 'Enter expense title and amount');
+
+    state.expenses.unshift({
+      id: Date.now(),
+      time: new Date().toLocaleTimeString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
+      title, amount
+    });
+    state.drawerCash -= amount;
+    document.getElementById('expTitle').value = '';
+    document.getElementById('expAmount').value = '';
+    saveState();
+  }
+
+  function deleteExpense(id) {
+    const exp = state.expenses.find(e => e.id === id);
+    if (!exp || !confirm(currentLang === 'ar' ? 'حذف المصروف واسترجاع المبلغ للدرج؟' : 'Delete expense and refund drawer?')) return;
+    state.drawerCash += exp.amount;
+    state.expenses = state.expenses.filter(e => e.id !== id);
+    saveState();
+  }
+
+  function addManualDebt() {
+    const customer = document.getElementById('debtCustomerInput').value.trim();
+    const amount = parseFloat(document.getElementById('debtAmountInput').value);
+    const note = document.getElementById('debtNoteInput').value.trim();
+    if (!customer || isNaN(amount) || amount <= 0) return alert(currentLang === 'ar' ? 'أدخل اسم العميل والمبلغ' : 'Enter customer name and amount');
+
+    const phoneEl = document.getElementById('debtPhoneInput');
+    const phone = normalizePhone(phoneEl ? phoneEl.value : '');
+    state.debts.unshift({ id: Date.now(), customer, amount, note: note || '-', phone });
+    document.getElementById('debtCustomerInput').value = '';
+    document.getElementById('debtAmountInput').value = '';
+    document.getElementById('debtNoteInput').value = '';
+    if (phoneEl) phoneEl.value = '';
+    saveState();
+  }
+
+  function normalizePhone(raw) {
+    let d = String(raw || '').replace(/[^0-9]/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('0')) d = '2' + d;
+    return d.length >= 10 ? d : '';
+  }
+
+  function remindDebtWhatsApp(id) {
+    const debt = state.debts.find(d => d.id === id);
+    if (!debt) return;
+    let phone = normalizePhone(debt.phone);
+    if (!phone) {
+      const entered = prompt(currentLang === 'ar'
+        ? 'رقم موبايل العميل (مثال 01012345678):'
+        : 'Customer mobile (e.g. 01012345678):', '');
+      if (entered === null) return;
+      phone = normalizePhone(entered);
+      if (!phone) return alert(currentLang === 'ar' ? 'رقم غير صحيح' : 'Invalid number');
+      debt.phone = phone;
+      saveState();
+      renderAll();
+    }
+    const note = debt.note && debt.note !== '-' ? debt.note : '';
+    const msg = currentLang === 'ar'
+      ? `أهلاً ${debt.customer}، تذكير ودّي بخصوص حسابك${note ? ' (' + note + ')' : ''}. المتبقي ${debt.amount} ${t('currency')}. شكراً ليك 🙏`
+      : `Hello ${debt.customer}, a friendly reminder about your balance${note ? ' (' + note + ')' : ''}. Remaining: ${debt.amount} EGP. Thank you.`;
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function payDebt(id) {
+    const debt = state.debts.find(d => d.id === id);
+    if (!debt) return;
+    const payInput = prompt(currentLang === 'ar'
+      ? `سداد من حساب "${debt.customer}" (المتبقي: ${debt.amount} ج.م):`
+      : `Payment from "${debt.customer}" (Remaining: ${debt.amount} EGP):`, debt.amount);
+    const payAmt = parseFloat(payInput);
+    if (isNaN(payAmt) || payAmt <= 0 || payAmt > debt.amount) return alert(currentLang === 'ar' ? 'مبلغ السداد غير صحيح' : 'Invalid payment amount');
+
+    debt.amount -= payAmt;
+    state.drawerCash += payAmt;
+    if (debt.amount === 0) {
+      state.debts = state.debts.filter(d => d.id !== id);
+    }
+    saveState();
+  }
+
+  // --- Render ---
+  function renderInventory() {
+    const q = (document.getElementById('inventorySearch')?.value || '').trim().toLowerCase();
+    const filtered = state.products.filter(p => p.name.toLowerCase().includes(q));
+
+    document.getElementById('inventoryTable').innerHTML = filtered.map(p => `
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.buyPrice}${t('currency')}</td>
+        <td>${p.sellPrice}${t('currency')}</td>
+        <td class="${p.qty <= 2 ? 'low-stock' : ''}">${p.qty}</td>
+        <td><button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:0.8rem;" onclick="restockProduct(${p.id})">${t('btnRestockSmall')}</button></td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteProduct(${p.id})">${t('thDelete')}</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function monthLabel(mk) {
+    const d = new Date(mk + '-01T00:00:00');
+    return d.toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' });
+  }
+
+  function monthKeys() {
+    const keys = Object.keys(state.dayArchive || {}).map(d => d.slice(0, 7));
+    return Array.from(new Set(keys)).sort().reverse();
+  }
+
+  function monthTotals(mk) {
+    const out = { sales: 0, profit: 0, expenses: 0, count: 0, items: {} };
+    Object.entries(state.dayArchive || {}).forEach(([d, v]) => {
+      if (d.slice(0, 7) !== mk) return;
+      out.sales += Number(v.sales) || 0;
+      out.profit += Number(v.profit) || 0;
+      out.expenses += Number(v.expenses) || 0;
+      out.count += Number(v.count) || 0;
+      Object.entries(v.items || {}).forEach(([n, q]) => { out.items[n] = (out.items[n] || 0) + (Number(q) || 0); });
+    });
+    return out;
+  }
+
+  function pctDelta(cur, prev) {
+    if (!prev) return null;
+    return Math.round(((cur - prev) / prev) * 100);
+  }
+
+  function deltaLine(label, cur, prev, invert) {
+    const d = pctDelta(cur, prev);
+    if (d === null) return '';
+    const up = d >= 0;
+    const good = invert ? !up : up;
+    const color = good ? 'var(--success, #16a34a)' : 'var(--danger)';
+    const arrow = up ? '▲' : '▼';
+    const word = currentLang === 'ar' ? (up ? 'زيادة' : 'نقص') : (up ? 'up' : 'down');
+    return `<div>${label}: <strong style="color:${color};">${arrow} ${Math.abs(d)}% ${word}</strong></div>`;
+  }
+
+  function renderMonthlyReport() {
+    const sel = document.getElementById('monthlyMonthSelect');
+    if (!sel) return;
+    const keys = monthKeys();
+    const cur = (sel.value && keys.includes(sel.value)) ? sel.value : (keys[0] || todayISO().slice(0, 7));
+    const opts = keys.length ? keys : [cur];
+    sel.innerHTML = opts.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+    sel.value = cur;
+
+    const tot = monthTotals(cur);
+    const curSym = t('currency');
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setVal('mSalesVal', tot.sales.toLocaleString() + curSym);
+    setVal('mProfitVal', tot.profit.toLocaleString() + curSym);
+    setVal('mExpensesVal', tot.expenses.toLocaleString() + curSym);
+    setVal('mInvoicesVal', String(tot.count));
+
+    const idx = opts.indexOf(cur);
+    const prevKey = idx >= 0 ? opts[idx + 1] : null;
+    const box = document.getElementById('monthlyCompareBox');
+    if (box) {
+      if (!prevKey) {
+        box.innerHTML = `<div style="color:var(--muted);">${t('mPrevNone')}</div>`;
+      } else {
+        const prev = monthTotals(prevKey);
+        box.innerHTML = `<div style="color:var(--muted); margin-bottom:4px;">${t('mVsPrev')} ${monthLabel(prevKey)}</div>`
+          + deltaLine(t('mSales'), tot.sales, prev.sales)
+          + deltaLine(t('mProfit'), tot.profit, prev.profit)
+          + deltaLine(t('mExpenses'), tot.expenses, prev.expenses, true);
+      }
+    }
+
+    const topEl = document.getElementById('monthlyTopProducts');
+    if (topEl) {
+      const rows = Object.entries(tot.items).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      topEl.innerHTML = rows.length
+        ? rows.map(([n, q], i) => `<tr><td>${i + 1}. ${n} — <strong>${q}</strong> ${t('mPieces')}</td></tr>`).join('')
+        : `<tr><td style="color:var(--muted); padding:12px;">${t('mNoData')}</td></tr>`;
+    }
+  }
+
+  function renderAll() {
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    renderBackupBanner();
+    renderMonthlyReport();
+
+    const walletsTotal = state.wallets.reduce((sum, w) => sum + w.balance, 0);
+    const salesRev = state.sales.reduce((sum, s) => sum + s.total, 0);
+    const salesProfit = state.sales.reduce((sum, s) => sum + s.profit, 0);
+    const cashProfit = state.cashTxs.reduce((sum, tx) => sum + tx.profit, 0);
+    const expensesTotal = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+    const debtsTotal = state.debts.reduce((sum, d) => sum + d.amount, 0);
+    const stockValue = state.products.reduce((sum, p) => sum + (p.buyPrice * p.qty), 0);
+
+    const grossProfit = salesProfit + cashProfit;
+    const netProfit = grossProfit - expensesTotal;
+
+    document.getElementById('dashDrawerCash').textContent = state.drawerCash.toLocaleString() + t('currency');
+    document.getElementById('dashWalletsTotal').textContent = walletsTotal.toLocaleString() + t('currency');
+    document.getElementById('dashTotalCashCapital').textContent = (state.drawerCash + walletsTotal).toLocaleString() + t('currency');
+    document.getElementById('dashNetProfit').textContent = netProfit.toLocaleString() + t('currency');
+
+    document.getElementById('dashSalesRevenue').textContent = salesRev.toLocaleString() + t('currency');
+    document.getElementById('dashGrossProfit').textContent = grossProfit.toLocaleString() + t('currency');
+    document.getElementById('dashExpensesTotal').textContent = expensesTotal.toLocaleString() + t('currency');
+    document.getElementById('dashDebtsTotal').textContent = debtsTotal.toLocaleString() + t('currency');
+
+    document.getElementById('dashSalesProfit').textContent = salesProfit.toLocaleString() + t('currency');
+    document.getElementById('dashCashCommission').textContent = cashProfit.toLocaleString() + t('currency');
+    document.getElementById('dashExpensesRow').textContent = expensesTotal.toLocaleString() + t('currency');
+    document.getElementById('dashStockValue').textContent = stockValue.toLocaleString() + t('currency');
+
+    document.getElementById('repSalesCountVal').textContent = state.sales.length.toLocaleString();
+    document.getElementById('repCashTxCountVal').textContent = state.cashTxs.length.toLocaleString();
+    document.getElementById('repGrossProfitVal').textContent = grossProfit.toLocaleString() + t('currency');
+    document.getElementById('repNetProfitVal').textContent = netProfit.toLocaleString() + t('currency');
+
+    const alerts = [];
+    if ((state.drawerMinAlert || 0) > 0 && state.drawerCash <= state.drawerMinAlert) {
+      alerts.push(currentLang === 'ar'
+        ? `تنبيه: كاش الدرج (${state.drawerCash}) وصل لحد الأمان (${state.drawerMinAlert}) أو أقل.`
+        : `Alert: Drawer cash (${state.drawerCash}) is at or below safety limit (${state.drawerMinAlert}).`);
+    }
+    state.wallets.forEach(w => {
+      if ((w.alertCap || 0) > 0 && w.balance <= w.alertCap) {
+        alerts.push(currentLang === 'ar'
+          ? `تنبيه: رصيد "${w.name}" (${w.balance}) وصل لحد التنبيه (${w.alertCap}).`
+          : `Alert: "${w.name}" balance (${w.balance}) reached threshold (${w.alertCap}).`);
+      }
+    });
+    document.getElementById('dashAlertsBox').innerHTML = alerts.length
+      ? `<div class="alert-banner danger">${alerts.join(' — ')}</div>`
+      : '';
+
+    const todayStr = todayISO();
+    const backedUpToday = localStorage.getItem(LAST_BACKUP_KEY) === todayStr;
+    document.getElementById('backupReminderBox').innerHTML = !backedUpToday
+      ? `<div class="alert-banner"><strong>${backupAgeText()}</strong><br>${t('noBackupToday')}</div>`
+      : `<div class="alert-banner"><strong>${backupAgeText()}</strong></div>`;
+
+    const payTotals = { cash: 0, wallet: 0, instapay: 0, credit: 0 };
+    state.sales.forEach(s => {
+      payTotals[s.payMethod] = (payTotals[s.payMethod] || 0) + s.total;
+    });
+    document.getElementById('dashPayBreakdown').innerHTML = `
+      <table>
+        <tr><td>${t('badgeCash')}</td><td><strong>${payTotals.cash.toLocaleString()}${t('currency')}</strong></td></tr>
+        <tr><td>${t('badgeWallet').replace(': ', '')}</td><td><strong>${payTotals.wallet.toLocaleString()}${t('currency')}</strong></td></tr>
+        <tr><td>${t('badgeInstaPay').replace(': ', '')}</td><td><strong>${payTotals.instapay.toLocaleString()}${t('currency')}</strong></td></tr>
+        <tr><td>${t('badgeCredit').replace(': ', '')}</td><td><strong>${payTotals.credit.toLocaleString()}${t('currency')}</strong></td></tr>
+      </table>
+    `;
+
+    const lowItems = state.products.filter(p => p.qty <= 2);
+    document.getElementById('dashLowStockList').innerHTML = lowItems.length
+      ? lowItems.map(p => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;"><span>${p.name}</span><strong class="low-stock">${p.qty}</strong></div>`).join('')
+      : `<div style="color:var(--muted);font-size:0.9rem;">${t('noLowStock')}</div>`;
+
+    document.getElementById('dashWalletsList').innerHTML = state.wallets.map(w => `
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f5f9;">
+        <span>${w.name}</span><strong>${w.balance.toLocaleString()}${t('currency')}</strong>
+      </div>
+    `).join('');
+
+    document.getElementById('walletsTableWrap').innerHTML = `
+      <table>
+        <thead><tr><th>${t('thWallet')}</th><th>${t('lblWalletBalance')}</th><th>${t('lblWalletAlertCap')}</th><th>${t('thDelete')}</th></tr></thead>
+        <tbody>
+          ${state.wallets.map(w => `
+            <tr>
+              <td>${w.name}</td>
+              <td><strong>${w.balance.toLocaleString()}${t('currency')}</strong></td>
+              <td>${w.alertCap ? w.alertCap + t('currency') : '-'}</td>
+              <td><button type="button" class="btn btn-danger" onclick="deleteWallet(${w.id})">${t('thDelete')}</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    const walletOptionsHTML = state.wallets.map(w =>
+      `<option value="${w.id}">${w.name} (${w.balance}${t('currency')})</option>`
+    ).join('');
+    document.getElementById('cashTxWallet').innerHTML = walletOptionsHTML;
+
+    const saleWalletSelect = document.getElementById('saleWalletSelect');
+    const prevWalletVal = saleWalletSelect.value;
+    saleWalletSelect.innerHTML = walletOptionsHTML;
+    if (prevWalletVal) saleWalletSelect.value = prevWalletVal;
+
+    renderCashLog();
+    updateCashCalcPreview();
+    renderInventory();
+    filterSaleProducts();
+    renderDailyAuditPanel();
+
+    document.getElementById('salesTable').innerHTML = state.sales.map(s => `
+      <tr>
+        <td>${s.time}</td>
+        <td>${s.summary || s.prodName}</td>
+        <td>${formatPaymentBadge(s)}</td>
+        <td><strong>${s.total}${t('currency')}</strong></td>
+        <td><button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="openReceiptModal(${s.id})">${t('btnViewReceipt')}</button></td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteSale(${s.id})">${t('thReturn')}</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('expensesTable').innerHTML = state.expenses.map(e => `
+      <tr>
+        <td>${e.time}</td>
+        <td>${e.title}</td>
+        <td style="color:var(--danger);font-weight:bold;">-${e.amount}${t('currency')}</td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteExpense(${e.id})">${t('thDelete')}</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('debtsTable').innerHTML = state.debts.map(d => `
+      <tr>
+        <td><strong>${d.customer}</strong></td>
+        <td style="color:var(--danger);font-weight:bold;">${d.amount}${t('currency')}</td>
+        <td>${d.note}</td>
+        <td><button type="button" class="btn btn-warning" onclick="payDebt(${d.id})">${t('btnPaySmall')}</button></td>
+        <td><button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;" onclick="remindDebtWhatsApp(${d.id})">${t('btnRemindWA')}</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function lastBackupDays() {
+    const last = localStorage.getItem(LAST_BACKUP_KEY);
+    if (!last) return null;
+    const d = new Date(last + 'T00:00:00');
+    if (isNaN(d.getTime())) return null;
+    const t0 = new Date(todayISO() + 'T00:00:00');
+    return Math.max(0, Math.round((t0 - d) / 86400000));
+  }
+
+  function backupAgeText() {
+    const d = lastBackupDays();
+    if (d === null) return t('backupNeverShort');
+    if (d === 0) return t('backupToday');
+    if (currentLang === 'ar') {
+      if (d === 1) return 'آخر نسخة احتياطية بقالها يوم.';
+      if (d === 2) return 'آخر نسخة احتياطية بقالها يومين.';
+      return `آخر نسخة احتياطية بقالها ${d} أيام.`;
+    }
+    return t('backupLastLine').replace('{n}', d);
+  }
+
+  function renderBackupBanner() {
+    const bar = document.getElementById('globalBackupBar');
+    if (!bar) return;
+    const activeBtn = document.querySelector('.tab-btn.active');
+    if (activeBtn && activeBtn.getAttribute('data-tab') === 'backup') { bar.innerHTML = ''; return; }
+    const d = lastBackupDays();
+    const due = (d === null || d >= 7);
+    if (!due || localStorage.getItem(BACKUP_DISMISS_KEY) === todayISO()) { bar.innerHTML = ''; return; }
+    bar.innerHTML = `
+      <div class="alert-banner" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <span><strong>${backupAgeText()}</strong><br>${t('backupBannerTail')}</span>
+        <span style="display:flex; gap:8px; flex-shrink:0;">
+          <button type="button" class="btn btn-primary" style="padding:7px 16px; font-size:0.85rem;" onclick="startBackupNow()">${t('btnBackupNow')}</button>
+          <button type="button" class="btn btn-outline" style="padding:7px 14px; font-size:0.85rem;" onclick="dismissBackupBanner()">${t('btnLater')}</button>
+        </span>
+      </div>`;
+  }
+
+  function startBackupNow() {
+    if (unlockedTabs.backup) { backupJSON(); return; }
+    switchTab('backup', document.querySelector('[data-tab="backup"]'));
+    setTimeout(() => { const inp = document.getElementById('reportPassInput'); if (inp) inp.focus(); }, 200);
+  }
+
+  function dismissBackupBanner() {
+    localStorage.setItem(BACKUP_DISMISS_KEY, todayISO());
+    renderBackupBanner();
+  }
+
+  function markBackupDone() {
+    localStorage.setItem(LAST_BACKUP_KEY, todayISO());
+    renderAll();
+  }
+
+  function exportCSV() {
+    if (!unlockedTabs.backup) return alert(currentLang === 'ar' ? 'افتح بكلمة المرور أولاً' : 'Unlock first');
+    let csv = '\ufeffType,Time,Details,Amount,NetProfit\n';
+    state.sales.forEach(s => {
+      const payLabel = s.walletName ? `${s.payMethod}:${s.walletName}` : s.payMethod;
+      csv += `Sale (${payLabel}),${s.time},"${s.summary}",${s.total},${s.profit}
+`;
+    });
+    state.cashTxs.forEach(tx => {
+      csv += `Cash (${tx.type}),${tx.time},"${tx.walletName} - ${tx.note}",${tx.amount},${tx.profit}
+`;
+    });
+    state.expenses.forEach(e => {
+      csv += `Expense,${e.time},"${e.title}",-${e.amount},-${e.amount}
+`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `CashStore_Report_${activeReportDate}.csv`;
+    a.click();
+    markBackupDone();
+  }
+
+  function backupJSON() {
+    if (!unlockedTabs.backup) return alert(currentLang === 'ar' ? 'افتح بكلمة المرور أولاً' : 'Unlock first');
+    const fullBundle = {
+      state,
+      dailyAudit: loadDailyAuditStore(),
+      reportEmail: localStorage.getItem(REPORT_EMAIL_KEY) || ''
+    };
+    const blob = new Blob([JSON.stringify(fullBundle, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `CashStore_Backup_${activeReportDate}.json`;
+    a.click();
+    markBackupDone();
+  }
+
+  function restoreJSON(event) {
+    if (!unlockedTabs.backup) return alert(currentLang === 'ar' ? 'افتح بكلمة المرور أولاً' : 'Unlock first');
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && parsed.state && typeof parsed.state === 'object') {
+          state = parsed.state;
+          if (parsed.dailyAudit && typeof parsed.dailyAudit === 'object') {
+            saveDailyAuditStore(parsed.dailyAudit);
+          }
+          if (typeof parsed.reportEmail === 'string') {
+            localStorage.setItem(REPORT_EMAIL_KEY, parsed.reportEmail);
+          }
+        } else {
+          state = parsed;
+        }
+        saveState();
+        alert(currentLang === 'ar' ? 'تم استعادة النسخة الاحتياطية بنجاح!' : 'Backup restored successfully!');
+      } catch {
+        alert(currentLang === 'ar' ? 'ملف غير صالح!' : 'Invalid backup file!');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetDailyLogs() {
+    if (!unlockedTabs.backup) return alert(currentLang === 'ar' ? 'افتح بكلمة المرور أولاً' : 'Unlock first');
+    const msg = currentLang === 'ar'
+      ? 'هل قمت بتحميل تقرير اليوم؟ سيتم تصفير سجلات مبيعات والكاش ومصاريف اليوم فقط، مع الاحتفاظ بالمخزن وأرصدة المحافظ والدرج والديون.'
+      : 'Did you export today report? This will clear today sales, cash logs, and expenses while keeping stock, balances, and debts.';
+    if (!confirm(msg)) return;
+    state.sales = [];
+    state.cashTxs = [];
+    state.expenses = [];
+    saveState();
+  }
+
+  snapshotDay();
+  applyLanguage();
+</script>
+</body>
+</html>
